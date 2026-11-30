@@ -1,0 +1,86 @@
+# Janus Catalogue
+
+Widgets and agent skills for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
+
+- Browse and search widgets on the static catalogue.
+- Copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.
+- Install the skills as plain folders, or as an OpenCode HTTP catalog.
+- Submit a widget by pull request; a maintainer reviews every version.
+
+## Repository layout
+
+```text
+catalog.json              generated index; do not edit
+schema/                   widget and catalog schemas
+widgets/<id>/             self-contained widget folder
+  widget.json             metadata, capabilities, block example
+  index.html
+  style.css
+  script.js
+  assets/                 optional local assets, referenced as ./assets/...
+  README.md
+skills/                   agent skills and index.json
+site/                     static catalogue site
+scripts/                  new, validate, catalog, build, serve
+types/                    widget API types
+```
+
+## Local development
+
+Requires Node 20+.
+
+```bash
+npm test          # validate every widget
+npm run catalog   # regenerate catalog.json
+npm run build     # validate + catalog + dist/
+npm run start     # serve dist/ on http://localhost:4173
+```
+
+## Install a widget
+
+The Janus root is configurable (default `Janus`; legacy vaults may use `_UI`). Copy the whole widget folder:
+
+```text
+widgets/weather/  ->  <vault>/<your Janus folder>/widgets/weather/
+```
+
+Then add the block from the widget's detail page, for example:
+
+````markdown
+```ui
+weather
+city: Gent
+latitude: 51.05
+longitude: 3.72
+```
+````
+
+Widgets are code. They run with full Obsidian and Electron privileges. A catalogue listing means a maintainer reviewed that version; it is not a sandbox or a safety guarantee.
+
+## Install the skills
+
+OpenCode can use the HTTP catalog:
+
+```jsonc
+{
+  "skills": ["https://YOUR-SITE/janus-catalog/skills/"]
+}
+```
+
+For other agents, copy `skills/janus-quickstart` and/or `skills/janus-widgets` into the agent's skills directory.
+
+## Add a widget
+
+```bash
+npm run new -- --id my-widget --title "My widget"
+```
+
+Fill in `widget.json`, make the folder self-contained, run `npm test`, and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## Licensing
+
+The catalogue code and site are MIT. Every widget declares its own SPDX license in `widget.json`; unlicensed widgets are rejected. Contributions are accepted under the Developer Certificate of Origin (`git commit -s`).
+
+## Status
+
+The first release is curated: only official widgets are listed while the schema, validation and install flow settle. Community submissions follow the same review path.

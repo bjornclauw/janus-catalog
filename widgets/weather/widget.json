@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "weather",
+  "title": "Weather",
+  "description": "Current weather, an hourly chart and a multi-day strip from Open-Meteo, with a saved location.",
+  "author": { "name": "Bjorn" },
+  "license": "MIT",
+  "version": "1.0.0",
+  "janusApi": "1",
+  "category": "Weather",
+  "tags": ["weather", "api", "chart"],
+  "official": true,
+  "files": [
+    "index.html",
+    "style.css",
+    "script.js",
+    "assets/weather-icons.js"
+  ],
+  "readme": "README.md",
+  "block": {
+    "example": "weather\ncity: Gent\nlatitude: 51.05\nlongitude: 3.72\nmin-height: 33rem",
+    "config": [
+      { "key": "city", "type": "string", "description": "Location name." },
+      { "key": "latitude", "type": "number", "description": "Latitude in degrees." },
+      { "key": "longitude", "type": "number", "description": "Longitude in degrees." },
+      { "key": "units", "type": "string", "enum": ["metric", "imperial"], "default": "metric" },
+      { "key": "chart", "type": "string", "enum": ["temp", "rain", "wind"], "default": "temp" }
+    ]
+  },
+  "capabilities": {
+    "network": [
+      "https://api.open-meteo.com",
+      "https://geocoding-api.open-meteo.com",
+      "https://ipwho.is"
+    ],
+    "vaultRead": true,
+    "vaultWrite": true,
+    "filesystem": false,
+    "blockConfig": true
+  }
+}

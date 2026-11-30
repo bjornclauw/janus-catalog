@@ -1,0 +1,172 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WIDGETS = path.join(ROOT, "widgets");
+const ID_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const REQUIRED_FILES = ["index.html", "style.css", "script.js"];
+const METADATA_FILES = new Set(["widget.json", "README.md", "CHANGELOG.md"]);
+
+const errors = [];
+const fail = (file, message) => errors.push(`${path.relative(ROOT, file)}: ${message}`);
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    fail(file, `invalid JSON: ${error.message}`);
+    return null;
+  }
+}
+
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else out.push(full);
+  }
+  return out;
+}
+
+function safeRelative(value) {
+  return typeof value === "string"
+    && value.length > 0
+    && !value.startsWith("/")
+    && !value.startsWith("\\")
+    && !value.includes("\\")
+    && !value.split("/").some(part => part === "." || part === ".." || part === "");
+}
+
+function checkAssetTags(html, folder) {
+  const tagRe = /<(script|link)\b[^>]*>/gi;
+  for (const match of html.matchAll(tagRe)) {
+    const tag = match[0];
+    const name = match[1].toLowerCase();
+    if (/\btype\s*=\s*["']module["']/i.test(tag)) {
+      fail(folder, "ES module scripts are not supported");
+    }
+    const attr = name === "script" ? "src" : "href";
+    const value = tag.match(new RegExp(`\\b${attr}\\s*=\\s*["']([^"']+)["']`, "i"))?.[1];
+    if (!value) continue;
+    if (name === "link" && !/\brel\s*=\s*["'][^"']*stylesheet/i.test(tag)) continue;
+    if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(value) || /^[a-z][a-z0-9+.-]*:/i.test(value)) {
+      fail(folder, `remote asset is not allowed: ${value}`);
+      continue;
+    }
+    if (!value.startsWith("./")) {
+      fail(folder, `local asset must use ./ inside the widget folder: ${value}`);
+      continue;
+    }
+    const relative = value.slice(2).split("?")[0].split("#")[0];
+    if (!safeRelative(relative)) {
+      fail(folder, `unsafe asset path: ${value}`);
+      continue;
+    }
+    const asset = path.join(folder, ...relative.split("/"));
+    if (!fs.existsSync(asset) || !fs.statSync(asset).isFile()) {
+      fail(folder, `asset not found: ${value}`);
+    }
+  }
+}
+
+if (!fs.existsSync(WIDGETS)) {
+  console.error("widgets/ is missing");
+  process.exit(1);
+}
+
+const ids = new Set();
+const dirs = fs.readdirSync(WIDGETS, { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
+  .map(entry => entry.name)
+  .sort();
+
+for (const dir of dirs) {
+  const folder = path.join(WIDGETS, dir);
+  const manifestFile = path.join(folder, "widget.json");
+  if (!fs.existsSync(manifestFile)) {
+    fail(folder, "widget.json is missing");
+    continue;
+  }
+  const manifest = readJson(manifestFile);
+  if (!manifest) continue;
+
+  if (!ID_RE.test(manifest.id ?? "")) fail(manifestFile, "id must match ^[a-z0-9][a-z0-9_-]{0,47}$");
+  if (manifest.id !== dir) fail(manifestFile, `id "${manifest.id}" must match the folder "${dir}"`);
+  if (ids.has(manifest.id)) fail(manifestFile, `duplicate id: ${manifest.id}`);
+  ids.add(manifest.id);
+
+  for (const field of ["title", "description", "license", "category"]) {
+    if (typeof manifest[field] !== "string" || !manifest[field].trim()) fail(manifestFile, `${field} is required`);
+  }
+  if (!SEMVER_RE.test(manifest.version ?? "")) fail(manifestFile, "version must be semver");
+  if (manifest.janusApi !== "1") fail(manifestFile, "janusApi must be \"1\"");
+  if (typeof manifest.official !== "boolean") fail(manifestFile, "official must be a boolean");
+  if (!Array.isArray(manifest.tags)) fail(manifestFile, "tags must be an array");
+  if (!manifest.author || typeof manifest.author.name !== "string" || !manifest.author.name) {
+    fail(manifestFile, "author.name is required");
+  }
+
+  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  if (!files.length) fail(manifestFile, "files must list the widget files");
+  for (const required of REQUIRED_FILES) {
+    if (!files.includes(required)) fail(manifestFile, `files must include ${required}`);
+    if (!fs.existsSync(path.join(folder, required))) fail(folder, `${required} is missing`);
+  }
+  for (const file of files) {
+    if (!safeRelative(file)) {
+      fail(manifestFile, `unsafe file path: ${file}`);
+      continue;
+    }
+    const full = path.join(folder, ...file.split("/"));
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) fail(folder, `listed file not found: ${file}`);
+  }
+
+  const readme = manifest.readme || "README.md";
+  if (!safeRelative(readme) || !fs.existsSync(path.join(folder, ...readme.split("/")))) {
+    fail(folder, "README.md is missing");
+  }
+  if (manifest.screenshot) {
+    if (!safeRelative(manifest.screenshot) || !fs.existsSync(path.join(folder, ...manifest.screenshot.split("/")))) {
+      fail(folder, `screenshot not found: ${manifest.screenshot}`);
+    }
+  }
+
+  const actualRuntime = walk(folder)
+    .map(file => path.relative(folder, file).split(path.sep).join("/"))
+    .filter(file => !METADATA_FILES.has(file))
+    .filter(file => file !== readme && file !== manifest.screenshot)
+    .filter(file => !/^screenshot\.(?:png|jpe?g|webp|gif|svg)$/i.test(file));
+  for (const file of actualRuntime) {
+    if (!files.includes(file)) fail(manifestFile, `runtime file is not listed: ${file}`);
+  }
+
+  if (!manifest.block || typeof manifest.block.example !== "string" || !manifest.block.example.trim()) {
+    fail(manifestFile, "block.example is required");
+  }
+  const capabilities = manifest.capabilities;
+  if (!capabilities || !Array.isArray(capabilities.network)
+    || typeof capabilities.vaultRead !== "boolean"
+    || typeof capabilities.vaultWrite !== "boolean"
+    || typeof capabilities.filesystem !== "boolean") {
+    fail(manifestFile, "capabilities must declare network, vaultRead, vaultWrite and filesystem");
+  }
+
+  try {
+    execFileSync(process.execPath, ["--check", path.join(folder, "script.js")], { stdio: "pipe" });
+  } catch (error) {
+    fail(folder, `script.js does not parse: ${error.stderr?.toString().trim() || error.message}`);
+  }
+  checkAssetTags(fs.readFileSync(path.join(folder, "index.html"), "utf8"), folder);
+}
+
+if (errors.length) {
+  console.error(`Catalogue validation failed (${errors.length}):`);
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+console.log(`Validated ${dirs.length} widget${dirs.length === 1 ? "" : "s"}.`);

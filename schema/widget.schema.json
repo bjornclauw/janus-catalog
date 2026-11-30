@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Janus catalogue widget",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "description",
+    "author",
+    "license",
+    "version",
+    "janusApi",
+    "category",
+    "tags",
+    "official",
+    "files",
+    "readme",
+    "block",
+    "capabilities"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+      "description": "Janus widget id and install folder name."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "github": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "license": { "type": "string", "minLength": 1, "description": "SPDX identifier." },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
+    "janusApi": { "type": "string", "pattern": "^[0-9]+$" },
+    "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "tags": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" }
+    },
+    "official": { "type": "boolean" },
+    "deprecated": { "type": "boolean" },
+    "files": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "readme": { "type": "string" },
+    "screenshot": { "type": "string" },
+    "source": { "type": "string", "format": "uri" },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["example"],
+      "properties": {
+        "example": { "type": "string", "minLength": 1 },
+        "config": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "type"],
+            "properties": {
+              "key": { "type": "string" },
+              "type": { "enum": ["string", "number", "boolean"] },
+              "description": { "type": "string" },
+              "enum": { "type": "array", "items": { "type": ["string", "number", "boolean"] } },
+              "default": { "type": ["string", "number", "boolean"] }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network", "vaultRead", "vaultWrite", "filesystem"],
+      "properties": {
+        "network": {
+          "type": "array",
+          "items": { "type": "string", "format": "uri" }
+        },
+        "vaultRead": { "type": "boolean" },
+        "vaultWrite": { "type": "boolean" },
+        "filesystem": { "type": "boolean" },
+        "blockConfig": { "type": "boolean" }
+      }
+    }
+  }
+}

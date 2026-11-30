@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Weather</title>
+  <meta name="description" content="Production demo widget in the Google Weather layout: big condition icon, °C/°F toggle, temperature, precipitation and wind chart tabs, and a day strip. Data from Open-Meteo; icons from Meteocons.">
+  <meta name="icon" content="🌦️">
+</head>
+<body>
+  <main class="wx" id="app" data-theme="dark" aria-busy="true">
+
+    <header class="wx-top">
+      <div class="wx-now">
+        <div class="wx-now-icon" id="nowIcon" aria-hidden="true"></div>
+        <div class="wx-temp"><span id="temp">–</span></div>
+        <div class="wx-units" role="group" aria-label="Temperature unit">
+          <button type="button" class="wx-unit" id="unitC">°C</button>
+          <span class="wx-unit-sep" aria-hidden="true">|</span>
+          <button type="button" class="wx-unit" id="unitF">°F</button>
+        </div>
+        <dl class="wx-facts" id="facts"></dl>
+      </div>
+
+      <div class="wx-about">
+        <h2 class="wx-place" id="city">Weather</h2>
+        <div class="wx-when" id="when">—</div>
+        <div class="wx-desc" id="desc">Loading…</div>
+      </div>
+    </header>
+
+    <nav class="wx-tabs" role="tablist" aria-label="Chart metric">
+      <button type="button" role="tab" class="wx-tab is-active" id="tab-temp" aria-selected="true" data-metric="temp">Temperature</button>
+      <button type="button" role="tab" class="wx-tab" id="tab-rain" aria-selected="false" data-metric="rain">Precipitation</button>
+      <button type="button" role="tab" class="wx-tab" id="tab-wind" aria-selected="false" data-metric="wind">Wind</button>
+    </nav>
+
+    <section class="wx-chart" id="chart" data-metric="temp" aria-label="Hourly chart">
+      <div class="wx-chart-unit" id="chartUnit" aria-hidden="true"></div>
+      <div class="wx-plot" id="plot">
+        <svg class="wx-spark" id="spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wxArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity=".42" />
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path id="area" fill="url(#wxArea)" d="" />
+          <polyline id="line" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" points="" />
+        </svg>
+        <div class="wx-points" id="points" aria-hidden="true"></div>
+      </div>
+      <div class="wx-ticks" id="ticks" aria-hidden="true"></div>
+    </section>
+
+    <ul class="wx-days" id="days" aria-label="Daily forecast"></ul>
+
+    <p class="wx-banner" id="banner" role="status" aria-live="polite" hidden></p>
+
+    <footer class="wx-foot">
+      <button class="wx-link" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchPanel">Change location</button>
+      <span class="wx-stamp" id="stamp">—</span>
+      <div class="wx-tools">
+        <button class="wx-tool" id="locateBtn" type="button" title="Use my location" aria-label="Use my location">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="wx-tool" id="refreshBtn" type="button" title="Refresh" aria-label="Refresh weather">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M20 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <div class="wx-search-overlay" id="searchOverlay" hidden>
+      <button class="wx-search-scrim" id="searchScrim" type="button" tabindex="-1" aria-label="Close location search"></button>
+      <form class="wx-search" id="searchPanel" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+        <div class="wx-search-head">
+          <div>
+            <h2 class="wx-search-title" id="searchTitle">Change location</h2>
+            <p class="wx-search-description">Search for a town or place.</p>
+          </div>
+          <button class="wx-search-close" id="searchClose" type="button" aria-label="Close location search">×</button>
+        </div>
+        <label class="wx-search-label" for="searchInput">City or place</label>
+        <div class="wx-search-row">
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. Ghent, Lyon, Oslo">
+          <button class="wx-btn" id="searchGo" type="submit">Search</button>
+        </div>
+        <ul class="wx-results" id="results" aria-label="Search results"></ul>
+        <p class="wx-search-hint" id="searchHint" role="status" aria-live="polite"></p>
+      </form>
+      <div class="wx-search wx-locate-status" id="locateStatus" role="status" aria-live="polite" hidden>
+        <span id="locateStatusText">Getting your location…</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="./assets/weather-icons.js"></script>
+</body>
+</html>

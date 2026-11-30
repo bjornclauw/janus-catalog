@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Janus catalogue index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "widgets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "description", "author", "license", "version", "janusApi", "category", "tags", "official", "files", "installPath"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "author": { "type": "object" },
+          "license": { "type": "string" },
+          "version": { "type": "string" },
+          "janusApi": { "type": "string" },
+          "category": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "official": { "type": "boolean" },
+          "deprecated": { "type": "boolean" },
+          "readme": { "type": "string" },
+          "screenshot": { "type": "string" },
+          "source": { "type": "string" },
+          "block": { "type": "object" },
+          "capabilities": { "type": "object" },
+          "installPath": { "type": "string" },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "sha256", "size"],
+              "properties": {
+                "path": { "type": "string" },
+                "sha256": { "type": "string" },
+                "size": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

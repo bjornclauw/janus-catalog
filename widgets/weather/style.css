@@ -1,0 +1,828 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wx {
+  --wx-tint: var(--interactive-accent);
+  --wx-chart: var(--color-yellow, var(--interactive-accent));
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 18px 20px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 18px;
+  background: var(--background-primary);
+  font-size: 1rem;
+}
+
+/* ------------------------------------------------------------------ header */
+
+.wx-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+}
+
+.wx-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.wx-now-icon {
+  flex: 0 0 auto;
+  width: 74px;
+  height: 74px;
+}
+
+.wx-temp {
+  font-size: 3.1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-units {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .8rem;
+  color: var(--text-faint);
+}
+
+.wx-unit {
+  padding: 2px 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.wx-unit.is-active {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.wx-unit:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wx-unit-sep {
+  opacity: .6;
+}
+
+.wx-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 0 4px;
+  font-size: .74rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.wx-facts div {
+  white-space: nowrap;
+}
+
+.wx-facts b {
+  color: var(--text-normal);
+  font-weight: 500;
+}
+
+.wx-about {
+  flex: 0 0 auto;
+  min-width: 0;
+  text-align: right;
+}
+
+.wx-place {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.wx-when {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-desc {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: .86rem;
+}
+
+/* ------------------------------------------------------------------- tabs */
+
+.wx-tabs {
+  display: flex;
+  gap: 22px;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.wx-tab {
+  position: relative;
+  padding: 8px 0 9px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: .86rem;
+  cursor: pointer;
+}
+
+.wx-tab:hover {
+  color: var(--text-normal);
+}
+
+.wx-tab.is-active {
+  color: var(--text-normal);
+}
+
+.wx-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--wx-chart);
+}
+
+.wx-tab:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ chart */
+
+.wx-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--wx-chart);
+}
+
+/* the metric tint lives on the widget root so the active tab underline
+   picks up the same colour as the graph. */
+.wx[data-metric="rain"] {
+  --wx-chart: var(--color-cyan, var(--color-blue, var(--interactive-accent)));
+}
+
+.wx[data-metric="wind"] {
+  --wx-chart: var(--color-green, var(--interactive-accent));
+}
+
+.wx-plot {
+  position: relative;
+  height: 168px;
+  width: 100%;
+}
+
+.wx-chart-unit {
+  align-self: flex-end;
+  margin: -2px 2px -4px 0;
+  color: var(--text-muted);
+  font-size: .66rem;
+  line-height: 1;
+  letter-spacing: .03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-chart-unit:empty {
+  display: none;
+}
+
+.wx-spark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wx-points {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* zero-size anchor: its left/top mark the exact data point, so the dot
+   lands on the line and only the label floats above it. */
+.wx-point {
+  position: absolute;
+  width: 0;
+  height: 0;
+  color: var(--text-normal);
+  font-size: .8rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wx-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--wx-chart);
+  box-shadow: 0 0 0 2px var(--background-primary, #111);
+}
+
+.wx-val {
+  position: absolute;
+  left: 0;
+  bottom: 9px;
+  transform: translateX(-50%);
+  color: var(--text-normal);
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 3px var(--background-primary, rgba(0, 0, 0, .75));
+}
+
+.wx-point.is-start .wx-val {
+  left: 0;
+  transform: none;
+}
+
+.wx-point.is-end .wx-val {
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.wx-ticks {
+  position: relative;
+  height: 16px;
+  color: var(--text-muted);
+  font-size: .66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- days */
+
+.wx-days {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 2px;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.wx-days:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.wx-day {
+  display: flex;
+  flex: 0 0 78px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  scroll-snap-align: start;
+}
+
+.wx-day.is-active {
+  border-color: color-mix(in srgb, var(--text-normal) 18%, transparent);
+  background: var(--background-secondary);
+}
+
+.wx-day-name {
+  color: var(--text-muted);
+  font-size: .74rem;
+  line-height: 1.1;
+}
+
+.wx-day-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 2px 0;
+}
+
+.wx-day-temps {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-day-hi {
+  font-weight: 600;
+}
+
+.wx-day-lo {
+  color: var(--text-muted);
+}
+
+.wx-day-rain {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: -1px;
+  color: var(--text-muted);
+  font-size: .72rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-day-drop {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  color: var(--color-cyan, var(--color-blue, var(--interactive-accent)));
+}
+
+/* ------------------------------------------------------------------- foot */
+
+.wx-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--text-error, var(--color-red)) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-error, var(--color-red)) 10%, var(--background-secondary));
+  font-size: .72rem;
+}
+
+.wx-banner[hidden] {
+  display: none;
+}
+
+.wx-banner.is-info {
+  border-color: color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-secondary));
+}
+
+.wx-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wx-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: .68rem;
+}
+
+.wx-link {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-accent);
+  font: inherit;
+  font-size: .68rem;
+  cursor: pointer;
+}
+
+.wx-link:hover {
+  text-decoration: underline;
+}
+
+.wx-link:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wx-stamp {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-tools {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.wx-tool {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: .7rem;
+  cursor: pointer;
+}
+
+.wx-tool:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-accent);
+}
+
+.wx-tool:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.wx-tool:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.wx-tool.is-busy svg {
+  animation: wx-spin 1s linear infinite;
+}
+
+/* ----------------------------------------------------------------- search */
+
+.wx-search-overlay {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--background-primary) 76%, transparent);
+}
+
+.wx-search-overlay[hidden] {
+  display: none;
+}
+
+.wx-search-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: default;
+}
+
+.wx-search {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 420px);
+  max-height: 100%;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  background: var(--background-primary);
+}
+
+.wx-locate-status {
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  color: var(--text-normal);
+  font-size: .82rem;
+  text-align: center;
+}
+
+.wx-locate-status[hidden],
+.wx-search[hidden] {
+  display: none;
+}
+
+.wx-search-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wx-search-title {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.wx-search-description {
+  margin: 3px 0 0;
+  color: var(--text-muted);
+  font-size: .72rem;
+}
+
+.wx-search-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wx-search-close:hover {
+  color: var(--text-normal);
+  border-color: var(--interactive-accent);
+}
+
+.wx-search-close:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.wx-search-label {
+  color: var(--text-muted);
+  font-size: .6rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.wx-search-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.wx-search-row input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: inherit;
+  font-size: .8rem;
+}
+
+.wx-search-row input:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+.wx-btn {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wx-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-accent);
+}
+
+.wx-btn:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.wx-btn:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.wx-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(32vh, 240px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.wx-results:empty {
+  display: none;
+}
+
+.wx-result {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-normal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wx-result:hover,
+.wx-result:focus-visible {
+  background: var(--background-modifier-hover);
+  outline: none;
+}
+
+.wx-result:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--interactive-accent);
+}
+
+.wx-result-name {
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.wx-result-meta {
+  color: var(--text-muted);
+  font-size: .66rem;
+}
+
+.wx-search-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .66rem;
+}
+
+.wx-search-hint:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ icons */
+
+.wx-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wx-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Light theme uses Meteocons' outlined 'line' variant; a hint of shadow is enough. */
+.wx[data-theme="light"] .wx-svg svg {
+  filter: drop-shadow(0 1px 0.5px color-mix(in srgb, var(--text-normal) 16%, transparent));
+}
+
+/* Dark theme: the rain family is dark navy, everything else reads as-is. */
+.wx[data-theme="dark"] .wx-motion[data-cond="drizzle"],
+.wx[data-theme="dark"] .wx-motion[data-cond="rain"],
+.wx[data-theme="dark"] .wx-motion[data-cond="showers"],
+.wx[data-theme="dark"] .wx-motion[data-cond="thunder"] {
+  filter: brightness(1.6) saturate(1.35);
+}
+
+.wx-motion {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wx-m-spin { animation: wx-turn 30s linear infinite; }
+.wx-m-drift { animation: wx-drift 7s ease-in-out infinite; }
+.wx-m-float { animation: wx-float 5.5s ease-in-out infinite; }
+.wx-m-fall { animation: wx-fall 3.6s ease-in-out infinite; }
+.wx-m-flash { animation: wx-flash 6s ease-in-out infinite; }
+
+.wx-days .wx-motion { animation-duration: 8s; }
+
+@keyframes wx-turn { to { transform: rotate(360deg); } }
+@keyframes wx-drift {
+  0%, 100% { transform: translateX(-1.6px); }
+  50% { transform: translateX(1.6px); }
+}
+@keyframes wx-float {
+  0%, 100% { transform: translateY(-1.4px); }
+  50% { transform: translateY(1.4px); }
+}
+@keyframes wx-fall {
+  0%, 100% { transform: translateY(-1.6px); }
+  50% { transform: translateY(1.6px); }
+}
+@keyframes wx-flash {
+  0%, 88%, 100% { opacity: 1; }
+  92% { opacity: .5; }
+  96% { opacity: 1; }
+}
+
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+
+/* --------------------------------------------------------------- narrow */
+
+@media (max-width: 620px) {
+  .wx {
+    padding: 14px 14px 10px;
+  }
+
+  .wx-top {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .wx-about {
+    text-align: left;
+  }
+
+  .wx-now-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .wx-temp {
+    font-size: 2.6rem;
+  }
+
+  .wx-plot {
+    height: 140px;
+  }
+
+  .wx-tabs {
+    gap: 16px;
+  }
+
+  .wx-tab {
+    font-size: .8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-motion,
+  .wx-tool.is-busy svg {
+    animation: none !important;
+  }
+}

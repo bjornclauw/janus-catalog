@@ -1,0 +1,162 @@
+{
+  "$schema": "schema/catalog.schema.json",
+  "schemaVersion": 1,
+  "widgets": [
+    {
+      "id": "section-header",
+      "title": "Section header",
+      "description": "Editable section heading with a number, title and subtitle stored in note properties.",
+      "author": {
+        "name": "Bjorn"
+      },
+      "license": "MIT",
+      "version": "1.0.0",
+      "janusApi": "1",
+      "category": "Layout",
+      "tags": [
+        "heading",
+        "layout",
+        "form"
+      ],
+      "official": true,
+      "files": [
+        {
+          "path": "widgets/section-header/index.html",
+          "sha256": "994c980bd52dabcf7792366ad40b195e22955adc7cbed400d9ebc309ec391f80",
+          "size": 1643
+        },
+        {
+          "path": "widgets/section-header/style.css",
+          "sha256": "740298bfbff08e0f91345f852cc574e2f6ec708359478f18a60607a7bd9583aa",
+          "size": 2766
+        },
+        {
+          "path": "widgets/section-header/script.js",
+          "sha256": "ec650ad2eec661b7ea7c83086d5a91f2b8b9389fbb38b18c541caccdbb33236f",
+          "size": 3076
+        }
+      ],
+      "readme": "widgets/section-header/README.md",
+      "block": {
+        "example": "section-header\nnumber: 1\ntitle: Section\nsubtitle: ",
+        "config": [
+          {
+            "key": "number",
+            "type": "number",
+            "description": "Section number."
+          },
+          {
+            "key": "title",
+            "type": "string",
+            "description": "Section title."
+          },
+          {
+            "key": "subtitle",
+            "type": "string",
+            "description": "Optional subtitle."
+          }
+        ]
+      },
+      "capabilities": {
+        "network": [],
+        "vaultRead": true,
+        "vaultWrite": true,
+        "filesystem": false,
+        "blockConfig": false
+      },
+      "installPath": "widgets/section-header"
+    },
+    {
+      "id": "weather",
+      "title": "Weather",
+      "description": "Current weather, an hourly chart and a multi-day strip from Open-Meteo, with a saved location.",
+      "author": {
+        "name": "Bjorn"
+      },
+      "license": "MIT",
+      "version": "1.0.0",
+      "janusApi": "1",
+      "category": "Weather",
+      "tags": [
+        "weather",
+        "api",
+        "chart"
+      ],
+      "official": true,
+      "files": [
+        {
+          "path": "widgets/weather/index.html",
+          "sha256": "23a2d65698c4837d0ebb2a81e832f8347a34558f7583034bdef693fb795cf524",
+          "size": 5627
+        },
+        {
+          "path": "widgets/weather/style.css",
+          "sha256": "a51314d2ae952a5bd1e5b538286b5a766c750e8543782fa30e402acc947d2130",
+          "size": 15135
+        },
+        {
+          "path": "widgets/weather/script.js",
+          "sha256": "650dffbcb0ff9bb4d2c78924cd62a302cd6fb14e818b756df19dcdaa7d5bb3ee",
+          "size": 39243
+        },
+        {
+          "path": "widgets/weather/assets/weather-icons.js",
+          "sha256": "bd9a696ad4a157fef8577dc8ef0519db62bad1381c7471b83f01dba0ef62f826",
+          "size": 127993
+        }
+      ],
+      "readme": "widgets/weather/README.md",
+      "block": {
+        "example": "weather\ncity: Gent\nlatitude: 51.05\nlongitude: 3.72\nmin-height: 33rem",
+        "config": [
+          {
+            "key": "city",
+            "type": "string",
+            "description": "Location name."
+          },
+          {
+            "key": "latitude",
+            "type": "number",
+            "description": "Latitude in degrees."
+          },
+          {
+            "key": "longitude",
+            "type": "number",
+            "description": "Longitude in degrees."
+          },
+          {
+            "key": "units",
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ],
+            "default": "metric"
+          },
+          {
+            "key": "chart",
+            "type": "string",
+            "enum": [
+              "temp",
+              "rain",
+              "wind"
+            ],
+            "default": "temp"
+          }
+        ]
+      },
+      "capabilities": {
+        "network": [
+          "https://api.open-meteo.com",
+          "https://geocoding-api.open-meteo.com",
+          "https://ipwho.is"
+        ],
+        "vaultRead": true,
+        "vaultWrite": true,
+        "filesystem": false,
+        "blockConfig": true
+      },
+      "installPath": "widgets/weather"
+    }
+  ]
+}

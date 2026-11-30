@@ -1,0 +1,19 @@
+{
+  "name": "janus-catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Widgets and agent skills for the Janus Obsidian plugin",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "new": "node scripts/new-widget.mjs",
+    "validate": "node scripts/validate.mjs",
+    "catalog": "node scripts/build-catalog.mjs",
+    "build": "npm run validate && npm run catalog && node scripts/build-site.mjs",
+    "test": "npm run validate",
+    "start": "node scripts/serve.mjs"
+  }
+}

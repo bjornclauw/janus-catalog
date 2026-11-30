@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "section-header",
+  "title": "Section header",
+  "description": "Editable section heading with a number, title and subtitle stored in note properties.",
+  "author": { "name": "Bjorn" },
+  "license": "MIT",
+  "version": "1.0.0",
+  "janusApi": "1",
+  "category": "Layout",
+  "tags": ["heading", "layout", "form"],
+  "official": true,
+  "files": [
+    "index.html",
+    "style.css",
+    "script.js"
+  ],
+  "readme": "README.md",
+  "block": {
+    "example": "section-header\nnumber: 1\ntitle: Section\nsubtitle: ",
+    "config": [
+      { "key": "number", "type": "number", "description": "Section number." },
+      { "key": "title", "type": "string", "description": "Section title." },
+      { "key": "subtitle", "type": "string", "description": "Optional subtitle." }
+    ]
+  },
+  "capabilities": {
+    "network": [],
+    "vaultRead": true,
+    "vaultWrite": true,
+    "filesystem": false,
+    "blockConfig": false
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Submit a widget — Janus Catalogue</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="shell header">
+    <a class="brand" href="./index.html">
+      <span class="brand-mark" aria-hidden="true">J</span>
+      <span><strong>Janus Catalogue</strong><small>Widgets and skills for Obsidian</small></span>
+    </a>
+    <nav class="nav">
+      <a href="./index.html">Widgets</a>
+      <a href="./skills.html">Skills</a>
+      <a href="./submit.html" aria-current="page">Submit</a>
+    </nav>
+  </header>
+  <main class="shell prose">
+    <p class="eyebrow">Contribute</p>
+    <h1>Submit a widget.</h1>
+    <p class="lede">The catalogue is a reviewed monorepo. Every widget is source code that runs with full Obsidian privileges, so submissions go through a pull request and a maintainer review.</p>
+
+    <h2>1. Create the folder</h2>
+    <pre class="code">npm run new -- --id my-widget --title "My widget"</pre>
+    <p>This writes <code>widgets/my-widget/</code> with <code>widget.json</code>, <code>index.html</code>, <code>style.css</code>, <code>script.js</code> and a README.</p>
+
+    <h2>2. Make it self-contained</h2>
+    <ul>
+      <li>Use <code>./assets/...</code> for local scripts and styles. No remote URLs, ES modules or absolute vault paths.</li>
+      <li>List every runtime file in <code>widget.json</code>.</li>
+      <li>Declare every network host, vault read/write and block-config write in <code>capabilities</code>.</li>
+      <li>Use an SPDX license; the catalogue does not accept unlicensed code.</li>
+    </ul>
+
+    <h2>3. Validate</h2>
+    <pre class="code">npm test
+npm run build</pre>
+    <p>Validation checks the manifest, files, id, syntax, asset paths and the generated <code>catalog.json</code>.</p>
+
+    <h2>4. Open a pull request</h2>
+    <p>Sign off the Developer Certificate of Origin with <code>git commit -s</code>. A maintainer reviews the source, metadata, license and behavior before merging.</p>
+
+    <p class="warning-inline">Do not submit a widget you cannot license or explain. Listing is not a safety guarantee; reviewers can remove a widget at any time.</p>
+    <p><a class="button" href="./index.html">Back to widgets</a></p>
+  </main>
+  <footer class="shell footer"><p>Janus Catalogue. <a href="./skills.html">Skills</a>.</p></footer>
+</body>
+</html>
