@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { scanWidget } from "./scan.mjs";
+import { scanWidget, CAPABILITY_FLAGS, hostOf } from "./scan.mjs";
+import { widgetHash } from "./review-hash.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
@@ -150,13 +151,22 @@ for (const dir of dirs) {
     fail(manifestFile, "block.example is required");
   }
   const capabilities = manifest.capabilities;
-  if (!capabilities || !Array.isArray(capabilities.network)
-    || typeof capabilities.vaultRead !== "boolean"
-    || typeof capabilities.vaultWrite !== "boolean"
-    || typeof capabilities.vaultDelete !== "boolean"
-    || typeof capabilities.vaultMove !== "boolean"
-    || typeof capabilities.filesystem !== "boolean") {
-    fail(manifestFile, "capabilities must declare network, vaultRead, vaultWrite, vaultDelete, vaultMove and filesystem");
+  if (capabilities !== undefined) {
+    if (!capabilities || typeof capabilities !== "object" || Array.isArray(capabilities)) {
+      fail(manifestFile, "capabilities must be an object when present");
+    } else {
+      for (const [key, value] of Object.entries(capabilities)) {
+        if (key === "network") {
+          if (!Array.isArray(value) || value.some(url => typeof url !== "string" || !hostOf(url))) {
+            fail(manifestFile, "capabilities.network must be an array of absolute http(s) URLs");
+          }
+        } else if (!CAPABILITY_FLAGS.includes(key)) {
+          fail(manifestFile, `unknown capability: ${key}`);
+        } else if (typeof value !== "boolean") {
+          fail(manifestFile, `capability ${key} must be a boolean`);
+        }
+      }
+    }
   }
 
   try {
@@ -166,8 +176,26 @@ for (const dir of dirs) {
   }
   checkAssetTags(fs.readFileSync(path.join(folder, "index.html"), "utf8"), folder);
 
-  const findings = scanWidget(folder, manifest);
-  reports.push({ id: manifest.id || dir, findings });
+  const scanned = scanWidget(folder, manifest);
+  const findings = scanned.findings;
+  const highCount = findings.filter(finding => finding.level === "high").length;
+  const reviewFile = path.join(ROOT, "reviews", `${manifest.id || dir}.json`);
+  let review = null;
+  if (!fs.existsSync(reviewFile)) {
+    fail(reviewFile, "review is missing; a maintainer must run npm run review for this version");
+  } else {
+    review = readJson(reviewFile);
+    if (review) {
+      if (review.id !== manifest.id) fail(reviewFile, "review id must match the widget");
+      if (review.version !== manifest.version) fail(reviewFile, "review version must match widget.json");
+      if (review.status !== "reviewed") fail(reviewFile, "review status must be reviewed");
+      if (review.codeHash !== widgetHash(folder, manifest)) fail(reviewFile, "review hash does not match the current runtime files");
+      if (!Number.isInteger(review.highSignals) || review.highSignals < highCount) {
+        fail(reviewFile, `review must acknowledge ${highCount} high signal${highCount === 1 ? "" : "s"} (highSignals is ${review.highSignals ?? "missing"})`);
+      }
+    }
+  }
+  reports.push({ id: manifest.id || dir, findings, review, highCount, detected: scanned.detected, hosts: scanned.hosts });
 }
 
 const reportDir = path.join(ROOT, "reports");
@@ -181,15 +209,22 @@ const markdown = [
   "",
   errors.length ? `Structure: **${errors.length} error(s)**` : "Structure: **pass**",
   "",
-  "| Widget | Errors | High | Warnings | Info |",
-  "| --- | ---: | ---: | ---: | ---: |"
+  "| Widget | Errors | High | Ack | Warnings | Info | Review |",
+  "| --- | ---: | ---: | ---: | ---: | ---: | --- |"
 ];
 for (const report of reports) {
   const count = level => report.findings.filter(item => item.level === level).length;
-  markdown.push(`| ${report.id} | ${count("error")} | ${count("high")} | ${count("warn")} | ${count("info")} |`);
+  markdown.push(`| ${report.id} | ${count("error")} | ${count("high")} | ${report.review?.highSignals ?? "-"} | ${count("warn")} | ${count("info")} | ${report.review?.status ?? "missing"} |`);
 }
 markdown.push("", "High and warning findings are review signals, not proof of malicious code.", "");
 for (const error of errors) markdown.push(`- **ERROR** ${error}`);
+markdown.push("", "## Access detected in the source", "");
+for (const report of reports) {
+  const access = [...report.detected];
+  if (report.hosts.length && report.detected.includes("network")) access.push(`network: ${report.hosts.join(", ")}`);
+  markdown.push(`- **${report.id}**: ${access.length ? access.join(", ") : "no privileged access detected"}`);
+}
+markdown.push("");
 for (const report of reports) {
   for (const item of report.findings) {
     markdown.push(`- **${levelLabel(item.level)}** ${report.id}/${item.file}${item.line ? `:${item.line}` : ""} — ${item.message}`);
@@ -203,6 +238,7 @@ const counts = reports.flatMap(report => report.findings).reduce((acc, item) => 
   return acc;
 }, {});
 const findingErrors = counts.error || 0;
+const reviewed = reports.filter(report => report.review?.status === "reviewed").length;
 
 if (errors.length || findingErrors) {
   console.error(`Catalogue validation failed (${errors.length} structure, ${findingErrors} code error${findingErrors === 1 ? "" : "s"}).`);
@@ -215,6 +251,8 @@ if (errors.length || findingErrors) {
   process.exit(1);
 }
 
-console.log(`Validated ${dirs.length} widget${dirs.length === 1 ? "" : "s"}.`);
+console.log(`Validated ${dirs.length} widget${dirs.length === 1 ? "" : "s"}; ${reviewed} reviewed.`);
 console.log(`Signals: ${counts.high || 0} high, ${counts.warn || 0} warning, ${counts.info || 0} info.`);
+const totalAccess = reports.reduce((acc, report) => acc + report.detected.length, 0);
+console.log(`Access flags detected: ${totalAccess}.`);
 console.log(`Report: ${path.relative(ROOT, path.join(reportDir, "validation.md"))}`);

@@ -28,7 +28,23 @@ const capabilityText = capabilities => {
   if (capabilities.vaultWrite) parts.push("writes the vault");
   if (capabilities.vaultDelete) parts.push("deletes vault files");
   if (capabilities.vaultMove) parts.push("moves vault files");
+  if (capabilities.frontmatterWrite) parts.push("writes frontmatter");
   if (capabilities.blockConfig) parts.push("writes block config");
+  if (capabilities.navigation) parts.push("opens notes");
+  if (capabilities.filesystem) parts.push("filesystem");
+  if (capabilities.shell) parts.push("runs shell commands");
+  if (capabilities.hostAccess) parts.push("direct host access");
+  if (capabilities.storage) parts.push("browser storage");
+  if (capabilities.geolocation) parts.push("geolocation");
+  if (capabilities.clipboard) parts.push("clipboard");
+  if (capabilities.media) parts.push("camera or microphone");
+  if (capabilities.devices) parts.push("Bluetooth/USB/serial");
+  if (capabilities.externalNavigation) parts.push("opens external pages");
+  if (capabilities.downloads) parts.push("downloads files");
+  if (capabilities.peerToPeer) parts.push("peer-to-peer connections");
+  if (capabilities.credentials) parts.push("credential APIs");
+  if (capabilities.workers) parts.push("background workers");
+  if (capabilities.notifications) parts.push("system notifications");
   if (capabilities.filesystem) parts.push("filesystem");
   return parts.length ? parts.join(" · ") : "no declared access";
 };
@@ -80,7 +96,13 @@ const openDetail = widget => {
   add("License", widget.license);
   add("Janus API", widget.janusApi);
   add("Category", widget.category);
-  add("Access", capabilityText(widget.capabilities || {}));
+  add("Access detected in source", capabilityText(widget.capabilities || {}));
+  if (widget.declaredCapabilities?.length) {
+    add("Added by reviewer", widget.declaredCapabilities.join(", "));
+  }
+  add("Review", widget.review?.status === "reviewed"
+    ? `reviewed ${widget.review.reviewedAt || ""} by ${widget.review.reviewer || "a maintainer"}`
+    : "not reviewed for this version");
   detailBody.append(facts);
 
   if (widget.tags?.length) {

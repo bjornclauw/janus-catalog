@@ -6,7 +6,7 @@
 - [ ] `index.html`, `style.css`, `script.js` are present.
 - [ ] All runtime files are listed in `widget.json`; local assets use `./assets/...`.
 - [ ] No remote assets, ES modules, `../`, absolute vault paths or opaque/minified-only code.
-- [ ] `capabilities` declares every network host, vault read/write, filesystem and block-config write.
+- [ ] Access is detected from the code; if the widget reaches something the scanner cannot see, it is listed under `capabilities` in `widget.json`.
 - [ ] License is an SPDX identifier and I have the right to submit the code.
 - [ ] README explains config, network access and setup.
 - [ ] `npm test` and `npm run build` pass.

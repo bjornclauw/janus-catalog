@@ -26,18 +26,5 @@
       { "key": "units", "type": "string", "enum": ["metric", "imperial"], "default": "metric" },
       { "key": "chart", "type": "string", "enum": ["temp", "rain", "wind"], "default": "temp" }
     ]
-  },
-  "capabilities": {
-    "network": [
-      "https://api.open-meteo.com",
-      "https://geocoding-api.open-meteo.com",
-      "https://ipwho.is"
-    ],
-    "vaultRead": true,
-    "vaultWrite": true,
-    "vaultDelete": false,
-    "vaultMove": false,
-    "filesystem": false,
-    "blockConfig": true
   }
 }

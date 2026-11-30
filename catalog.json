@@ -58,15 +58,40 @@
         ]
       },
       "capabilities": {
-        "network": [],
         "vaultRead": true,
-        "vaultWrite": true,
+        "vaultWrite": false,
         "vaultDelete": false,
         "vaultMove": false,
+        "frontmatterWrite": true,
+        "blockConfig": false,
+        "navigation": false,
         "filesystem": false,
-        "blockConfig": false
+        "shell": false,
+        "hostAccess": false,
+        "storage": false,
+        "geolocation": false,
+        "clipboard": false,
+        "media": false,
+        "devices": false,
+        "externalNavigation": false,
+        "downloads": false,
+        "peerToPeer": false,
+        "credentials": false,
+        "workers": false,
+        "notifications": false,
+        "network": []
       },
-      "installPath": "widgets/section-header"
+      "installPath": "widgets/section-header",
+      "review": {
+        "id": "section-header",
+        "version": "1.0.0",
+        "codeHash": "3462c76c1575f4dfbcd2d7659825d442f3c69b25028410392bad1ba44a1030a9",
+        "status": "reviewed",
+        "reviewer": "Janus maintainers",
+        "reviewedAt": "2026-11-30",
+        "highSignals": 0,
+        "notes": "Official sample; frontmatter writes reviewed."
+      }
     },
     {
       "id": "weather",
@@ -148,19 +173,44 @@
         ]
       },
       "capabilities": {
-        "network": [
-          "https://api.open-meteo.com",
-          "https://geocoding-api.open-meteo.com",
-          "https://ipwho.is"
-        ],
         "vaultRead": true,
-        "vaultWrite": true,
+        "vaultWrite": false,
         "vaultDelete": false,
         "vaultMove": false,
+        "frontmatterWrite": true,
+        "blockConfig": true,
+        "navigation": false,
         "filesystem": false,
-        "blockConfig": true
+        "shell": false,
+        "hostAccess": false,
+        "storage": true,
+        "geolocation": true,
+        "clipboard": false,
+        "media": false,
+        "devices": false,
+        "externalNavigation": false,
+        "downloads": false,
+        "peerToPeer": false,
+        "credentials": false,
+        "workers": false,
+        "notifications": false,
+        "network": [
+          "api.open-meteo.com",
+          "geocoding-api.open-meteo.com",
+          "ipwho.is"
+        ]
       },
-      "installPath": "widgets/weather"
+      "installPath": "widgets/weather",
+      "review": {
+        "id": "weather",
+        "version": "1.0.0",
+        "codeHash": "1f490c0f0c8fabbb203f3f074e85d72da236cc5b900d9d0c773ac0289758f0dc",
+        "status": "reviewed",
+        "reviewer": "Janus maintainers",
+        "reviewedAt": "2026-11-30",
+        "highSignals": 0,
+        "notes": "Official sample; network hosts and capabilities reviewed."
+      }
     }
   ]
 }

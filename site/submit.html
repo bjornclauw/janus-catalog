@@ -38,7 +38,7 @@
     <h2>3. Validate</h2>
     <pre class="code">npm test
 npm run build</pre>
-    <p>Validation checks the manifest, files, id, syntax, asset paths, delete/mass-delete calls, moves, imports/require, network hosts, HTML sinks and the generated <code>catalog.json</code>. High and warning findings are review signals, not proof of malicious code.</p>
+    <p>Validation checks the manifest, files, id, syntax, asset paths, delete/mass-delete calls, moves, imports/require, network hosts, browser API use, HTML sinks and the generated <code>catalog.json</code>. Access is detected from the source; <code>capabilities</code> in <code>widget.json</code> is only for what the scan cannot see. A maintainer records the reviewed version in <code>reviews/&lt;id&gt;.json</code>; high signals must be explicitly acknowledged. Findings are review signals, not proof of malicious code.</p>
 
     <h2>4. Open a pull request</h2>
     <p>Sign off the Developer Certificate of Origin with <code>git commit -s</code>. A maintainer reviews the source, metadata, license and behavior before merging.</p>

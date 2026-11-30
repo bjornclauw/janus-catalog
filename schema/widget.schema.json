@@ -83,8 +83,8 @@
     },
     "capabilities": {
       "type": "object",
+      "description": "Optional extras the scanner cannot detect, such as a network host assembled at runtime. The catalogue computes access from the code and merges any true flags and network URLs here.",
       "additionalProperties": false,
-      "required": ["network", "vaultRead", "vaultWrite", "vaultDelete", "vaultMove", "filesystem"],
       "properties": {
         "network": {
           "type": "array",
@@ -94,8 +94,23 @@
         "vaultWrite": { "type": "boolean" },
         "vaultDelete": { "type": "boolean" },
         "vaultMove": { "type": "boolean" },
+        "frontmatterWrite": { "type": "boolean" },
+        "blockConfig": { "type": "boolean" },
+        "navigation": { "type": "boolean" },
         "filesystem": { "type": "boolean" },
-        "blockConfig": { "type": "boolean" }
+        "shell": { "type": "boolean" },
+        "hostAccess": { "type": "boolean" },
+        "storage": { "type": "boolean" },
+        "geolocation": { "type": "boolean" },
+        "clipboard": { "type": "boolean" },
+        "media": { "type": "boolean" },
+        "devices": { "type": "boolean" },
+        "externalNavigation": { "type": "boolean" },
+        "downloads": { "type": "boolean" },
+        "peerToPeer": { "type": "boolean" },
+        "credentials": { "type": "boolean" },
+        "workers": { "type": "boolean" },
+        "notifications": { "type": "boolean" }
       }
     }
   }

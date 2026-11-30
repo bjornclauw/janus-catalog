@@ -41,12 +41,6 @@ const manifest = {
   block: {
     example: id,
     config: []
-  },
-  capabilities: {
-    network: [],
-    vaultRead: false,
-    vaultWrite: false,
-    filesystem: false
   }
 };
 
@@ -93,4 +87,4 @@ ${id}
 `);
 
 console.log(`Created widgets/${id}.`);
-console.log("Edit widget.json, README.md and the three widget files, then run npm test.");
+console.log("Edit README.md and the three widget files, then run npm test. Access is detected from the code.");

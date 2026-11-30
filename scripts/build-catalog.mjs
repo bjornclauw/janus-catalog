@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { scanWidget, CAPABILITY_FLAGS, hostOf } from "./scan.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
@@ -17,6 +18,8 @@ for (const dir of fs.readdirSync(WIDGETS, { withFileTypes: true })) {
   if (!fs.existsSync(manifestFile)) continue;
   const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
   const { $schema, ...metadata } = manifest;
+  const reviewFile = path.join(ROOT, "reviews", `${manifest.id}.json`);
+  const review = fs.existsSync(reviewFile) ? JSON.parse(fs.readFileSync(reviewFile, "utf8")) : null;
   const files = (manifest.files ?? []).map(relative => {
     const full = path.join(folder, ...relative.split("/"));
     return {
@@ -26,10 +29,29 @@ for (const dir of fs.readdirSync(WIDGETS, { withFileTypes: true })) {
     };
   });
 
+  const scanned = scanWidget(folder, manifest);
+  const declared = manifest.capabilities ?? {};
+  const declaredHosts = (declared.network ?? []).map(hostOf).filter(Boolean);
+  const network = scanned.detected.includes("network") || declaredHosts.length > 0;
+  const capabilities = {};
+  for (const flag of CAPABILITY_FLAGS) {
+    if (flag === "network") continue;
+    capabilities[flag] = scanned.detected.includes(flag) || declared[flag] === true;
+  }
+  capabilities.network = network
+    ? [...new Set([...scanned.hosts, ...declaredHosts])].sort()
+    : [];
+  const declaredExtras = CAPABILITY_FLAGS.filter(flag => flag !== "network"
+    && declared[flag] === true && !scanned.detected.includes(flag));
+
+  const { capabilities: _declared, ...rest } = metadata;
   widgets.push({
-    ...metadata,
+    ...rest,
+    capabilities,
+    ...(declaredExtras.length ? { declaredCapabilities: declaredExtras } : {}),
     installPath: `widgets/${manifest.id}`,
     files,
+    ...(review ? { review } : {}),
     ...(manifest.readme ? { readme: `widgets/${manifest.id}/${manifest.readme}` } : {}),
     ...(manifest.screenshot ? { screenshot: `widgets/${manifest.id}/${manifest.screenshot}` } : {})
   });

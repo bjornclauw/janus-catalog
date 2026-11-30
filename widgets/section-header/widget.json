@@ -23,14 +23,5 @@
       { "key": "title", "type": "string", "description": "Section title." },
       { "key": "subtitle", "type": "string", "description": "Optional subtitle." }
     ]
-  },
-  "capabilities": {
-    "network": [],
-    "vaultRead": true,
-    "vaultWrite": true,
-    "vaultDelete": false,
-    "vaultMove": false,
-    "filesystem": false,
-    "blockConfig": false
   }
 }

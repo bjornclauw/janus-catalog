@@ -29,6 +29,23 @@
           "source": { "type": "string" },
           "block": { "type": "object" },
           "capabilities": { "type": "object" },
+          "declaredCapabilities": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "review": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "version": { "type": "string" },
+              "codeHash": { "type": "string" },
+              "status": { "type": "string" },
+              "reviewer": { "type": "string" },
+              "reviewedAt": { "type": "string" },
+              "highSignals": { "type": "integer" },
+              "notes": { "type": "string" }
+            }
+          },
           "installPath": { "type": "string" },
           "files": {
             "type": "array",

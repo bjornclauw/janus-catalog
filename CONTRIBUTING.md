@@ -20,7 +20,7 @@ Then:
 2. Put local assets in `widgets/<id>/assets/` and reference them as `./assets/file.js` or `./assets/file.css`. `../`, remote URLs and ES modules are rejected.
 3. List every runtime file in `widget.json`.
 4. Fill in `block.example` and optional `block.config`.
-5. Declare `capabilities`: network hosts, vault read/write, filesystem and block-config writes.
+5. Capabilities are computed from your code — there is nothing to declare. Only if the widget reaches something the scanner cannot see (for example a host assembled at runtime) add it to `capabilities` in `widget.json`; the build merges it into the detected list.
 6. Write `README.md`: what it does, config, network hosts, setup, and any risk.
 7. Run `npm test` and `npm run build`.
 8. Open a pull request. Sign off the DCO with `git commit -s`.
@@ -30,14 +30,22 @@ Then:
 A maintainer checks:
 
 - the manifest, files and id;
-- the static signals: delete/mass delete, move/mass move, `require`/import, `app`, filesystem/process access, network hosts, HTML sinks and obfuscation;
-- that every network host in the code is declared;
-- vault and filesystem access, including `vaultDelete` and `vaultMove`;
-- that the description matches the behavior;
+- the static signals: delete/mass delete, move/mass move, `require`/import, `app`/host access, filesystem/process access, network hosts, browser API use (storage, geolocation, clipboard, media, devices, workers, notifications), HTML sinks and obfuscation;
+- that the detected access matches the description and the README;
+- that nothing the scanner cannot see is missing from `capabilities`;
 - license and provenance;
 - theme variables, print behavior, keyboard access and narrow widths.
 
 Static findings are review signals, not proof of malicious code. CI does not execute a widget.
+
+The maintainer records the exact reviewed version in `reviews/<id>.json`:
+
+```bash
+npm run review -- --id my-widget --reviewer "Name" --high 0
+```
+
+The review covers the current runtime file hash. A code change, version change or newly appearing high signal invalidates it: CI fails until a maintainer reviews and acknowledges the new version with `--high <count>`. `reviews/` is maintainer-owned; do not edit it in a contribution unless you are the reviewer.
+
 
 A version bump is required for any change to an existing widget. Do not edit a released version silently.
 
