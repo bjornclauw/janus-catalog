@@ -26,6 +26,8 @@ const capabilityText = capabilities => {
   if (capabilities.network?.length) parts.push(`${capabilities.network.length} network host${capabilities.network.length === 1 ? "" : "s"}`);
   if (capabilities.vaultRead) parts.push("reads the vault");
   if (capabilities.vaultWrite) parts.push("writes the vault");
+  if (capabilities.vaultDelete) parts.push("deletes vault files");
+  if (capabilities.vaultMove) parts.push("moves vault files");
   if (capabilities.blockConfig) parts.push("writes block config");
   if (capabilities.filesystem) parts.push("filesystem");
   return parts.length ? parts.join(" · ") : "no declared access";

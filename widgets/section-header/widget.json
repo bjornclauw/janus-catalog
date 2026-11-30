@@ -28,6 +28,8 @@
     "network": [],
     "vaultRead": true,
     "vaultWrite": true,
+    "vaultDelete": false,
+    "vaultMove": false,
     "filesystem": false,
     "blockConfig": false
   }

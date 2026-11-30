@@ -84,7 +84,7 @@
     "capabilities": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["network", "vaultRead", "vaultWrite", "filesystem"],
+      "required": ["network", "vaultRead", "vaultWrite", "vaultDelete", "vaultMove", "filesystem"],
       "properties": {
         "network": {
           "type": "array",
@@ -92,6 +92,8 @@
         },
         "vaultRead": { "type": "boolean" },
         "vaultWrite": { "type": "boolean" },
+        "vaultDelete": { "type": "boolean" },
+        "vaultMove": { "type": "boolean" },
         "filesystem": { "type": "boolean" },
         "blockConfig": { "type": "boolean" }
       }

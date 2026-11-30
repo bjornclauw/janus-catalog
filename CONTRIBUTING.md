@@ -30,11 +30,14 @@ Then:
 A maintainer checks:
 
 - the manifest, files and id;
+- the static signals: delete/mass delete, move/mass move, `require`/import, `app`, filesystem/process access, network hosts, HTML sinks and obfuscation;
 - that every network host in the code is declared;
-- vault and filesystem access;
+- vault and filesystem access, including `vaultDelete` and `vaultMove`;
 - that the description matches the behavior;
 - license and provenance;
 - theme variables, print behavior, keyboard access and narrow widths.
+
+Static findings are review signals, not proof of malicious code. CI does not execute a widget.
 
 A version bump is required for any change to an existing widget. Do not edit a released version silently.
 

@@ -16,9 +16,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate widgets
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Tests and validation
         run: npm test
       - name: Build catalogue
         run: npm run build
       - name: catalog.json is current
         run: git diff --exit-code -- catalog.json
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-report
+          path: reports/
+          if-no-files-found: ignore
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f reports/validation.md ]; then
+            cat reports/validation.md >> "$GITHUB_STEP_SUMMARY"
+          fi

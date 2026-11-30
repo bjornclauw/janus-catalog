@@ -21,7 +21,8 @@ widgets/<id>/             self-contained widget folder
   README.md
 skills/                   agent skills and index.json
 site/                     static catalogue site
-scripts/                  new, validate, catalog, build, serve
+scripts/                  new, validate, scan, catalog, build, serve
+reports/                  generated validation report (ignored)
 types/                    widget API types
 ```
 
@@ -30,11 +31,13 @@ types/                    widget API types
 Requires Node 20+.
 
 ```bash
-npm test          # validate every widget
+npm test          # static signal tests + validate every widget
 npm run catalog   # regenerate catalog.json
 npm run build     # validate + catalog + dist/
 npm run start     # serve dist/ on http://localhost:4173
 ```
+
+Validation writes `reports/validation.json` and `reports/validation.md`. The report counts errors, high signals, warnings and info per widget. High and warning findings are review signals, not proof of malicious code.
 
 ## Install a widget
 

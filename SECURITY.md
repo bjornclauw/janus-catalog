@@ -29,7 +29,7 @@ Maintainers may remove the widget, reserve its id and publish a short notice wit
 ## Workflow security
 
 - Pull requests use `pull_request`, not `pull_request_target` with a fork checkout.
-- CI does not execute widget code; it runs syntax/static checks only.
+- CI does not execute widget code; it runs syntax and static signal checks only (imports, filesystem/process access, delete and mass delete, moves, network hosts, HTML sinks, obfuscation).
 - The deploy workflow uses the least permissions needed for GitHub Pages.
 - Third-party actions should be reviewed and pinned where practical.
 

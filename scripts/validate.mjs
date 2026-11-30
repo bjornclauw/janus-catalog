@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { scanWidget } from "./scan.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
@@ -79,6 +80,7 @@ if (!fs.existsSync(WIDGETS)) {
 }
 
 const ids = new Set();
+const reports = [];
 const dirs = fs.readdirSync(WIDGETS, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => entry.name)
@@ -151,8 +153,10 @@ for (const dir of dirs) {
   if (!capabilities || !Array.isArray(capabilities.network)
     || typeof capabilities.vaultRead !== "boolean"
     || typeof capabilities.vaultWrite !== "boolean"
+    || typeof capabilities.vaultDelete !== "boolean"
+    || typeof capabilities.vaultMove !== "boolean"
     || typeof capabilities.filesystem !== "boolean") {
-    fail(manifestFile, "capabilities must declare network, vaultRead, vaultWrite and filesystem");
+    fail(manifestFile, "capabilities must declare network, vaultRead, vaultWrite, vaultDelete, vaultMove and filesystem");
   }
 
   try {
@@ -161,12 +165,56 @@ for (const dir of dirs) {
     fail(folder, `script.js does not parse: ${error.stderr?.toString().trim() || error.message}`);
   }
   checkAssetTags(fs.readFileSync(path.join(folder, "index.html"), "utf8"), folder);
+
+  const findings = scanWidget(folder, manifest);
+  reports.push({ id: manifest.id || dir, findings });
 }
 
-if (errors.length) {
-  console.error(`Catalogue validation failed (${errors.length}):`);
+const reportDir = path.join(ROOT, "reports");
+fs.mkdirSync(reportDir, { recursive: true });
+const reportJson = { errors, widgets: reports };
+fs.writeFileSync(path.join(reportDir, "validation.json"), `${JSON.stringify(reportJson, null, 2)}\n`);
+
+const levelLabel = level => ({ error: "ERROR", high: "HIGH", warn: "WARN", info: "INFO" })[level] || level.toUpperCase();
+const markdown = [
+  "# Janus catalogue validation",
+  "",
+  errors.length ? `Structure: **${errors.length} error(s)**` : "Structure: **pass**",
+  "",
+  "| Widget | Errors | High | Warnings | Info |",
+  "| --- | ---: | ---: | ---: | ---: |"
+];
+for (const report of reports) {
+  const count = level => report.findings.filter(item => item.level === level).length;
+  markdown.push(`| ${report.id} | ${count("error")} | ${count("high")} | ${count("warn")} | ${count("info")} |`);
+}
+markdown.push("", "High and warning findings are review signals, not proof of malicious code.", "");
+for (const error of errors) markdown.push(`- **ERROR** ${error}`);
+for (const report of reports) {
+  for (const item of report.findings) {
+    markdown.push(`- **${levelLabel(item.level)}** ${report.id}/${item.file}${item.line ? `:${item.line}` : ""} — ${item.message}`);
+  }
+}
+const markdownText = `${markdown.join("\n")}\n`;
+fs.writeFileSync(path.join(reportDir, "validation.md"), markdownText);
+
+const counts = reports.flatMap(report => report.findings).reduce((acc, item) => {
+  acc[item.level] = (acc[item.level] || 0) + 1;
+  return acc;
+}, {});
+const findingErrors = counts.error || 0;
+
+if (errors.length || findingErrors) {
+  console.error(`Catalogue validation failed (${errors.length} structure, ${findingErrors} code error${findingErrors === 1 ? "" : "s"}).`);
   for (const error of errors) console.error(`- ${error}`);
+  for (const report of reports) {
+    for (const item of report.findings.filter(finding => finding.level === "error")) {
+      console.error(`- ${report.id}/${item.file}${item.line ? `:${item.line}` : ""}: ${item.message}`);
+    }
+  }
   process.exit(1);
 }
 
 console.log(`Validated ${dirs.length} widget${dirs.length === 1 ? "" : "s"}.`);
+console.log(`Signals: ${counts.high || 0} high, ${counts.warn || 0} warning, ${counts.info || 0} info.`);
+console.log(`Report: ${path.relative(ROOT, path.join(reportDir, "validation.md"))}`);

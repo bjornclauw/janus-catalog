@@ -13,7 +13,11 @@
     "validate": "node scripts/validate.mjs",
     "catalog": "node scripts/build-catalog.mjs",
     "build": "npm run validate && npm run catalog && node scripts/build-site.mjs",
-    "test": "npm run validate",
+    "test": "node --test scripts/scan.test.mjs && npm run validate",
     "start": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5"
   }
 }
