@@ -75,6 +75,46 @@ const shotPicture = (widget, className) => {
   return picture;
 };
 
+const shotViewer = widget => {
+  const shots = widget.screenshots;
+  const themes = ["light", "dark"].filter(theme => shots?.[theme]);
+  if (!themes.length) return null;
+  const viewer = document.createElement("div");
+  viewer.className = "shot-viewer";
+  const image = document.createElement("img");
+  image.className = "detail-shot";
+  image.decoding = "async";
+  const start = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  let index = Math.max(0, themes.indexOf(start));
+
+  const show = step => {
+    index = (index + step + themes.length) % themes.length;
+    image.src = shots[themes[index]];
+    image.alt = `${widget.title || widget.id} ${themes[index]} screenshot`;
+    for (const [button, direction] of [[previous, -1], [next, 1]]) {
+      const target = themes[(index + direction + themes.length) % themes.length];
+      button.title = `Show ${target} screenshot`;
+      button.setAttribute("aria-label", `Show ${target} screenshot`);
+    }
+  };
+
+  const previous = text("button", "‹", "shot-nav prev");
+  previous.type = "button";
+  previous.addEventListener("click", () => show(-1));
+  const next = text("button", "›", "shot-nav next");
+  next.type = "button";
+  next.addEventListener("click", () => show(1));
+
+  image.src = shots[themes[index]];
+  image.alt = `${widget.title || widget.id} ${themes[index]} screenshot`;
+  viewer.append(image);
+  if (themes.length > 1) {
+    viewer.append(previous, next);
+    show(0);
+  }
+  return viewer;
+};
+
 const safeUrl = value => {
   if (/^https?:\/\//i.test(value)) return value;
   if (/^\.{0,2}\//.test(value) || value.startsWith("#")) return value;
@@ -256,8 +296,8 @@ const openDetail = widget => {
   head.append(icon, heading);
   detailBody.append(head);
 
-  const picture = shotPicture(widget, "detail-shot");
-  if (picture) detailBody.append(picture);
+  const viewer = shotViewer(widget);
+  if (viewer) detailBody.append(viewer);
 
   const facts = document.createElement("dl");
   facts.className = "facts";
