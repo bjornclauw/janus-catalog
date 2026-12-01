@@ -41,7 +41,7 @@ Janus/widgets/<id>/
 - `<id>` is 1–48 characters, starts with a letter or digit, then letters, digits, `_` or `-`.
 - All three files must exist. With one missing the widget is not in the picker and the block fails.
 - `index.html` is markup only; CSS goes in `style.css`, JavaScript in `script.js`. `<title>`, `<meta name="description">` and `<meta name="icon">` feed the picker.
-- `Janus` is the default vault folder. If the vault still uses `_UI/widgets` or a custom root, use that instead of creating a second one.
+- `Janus` is the default vault folder. If the vault uses a custom root, use that instead of creating a second one.
 
 Use it from a note:
 

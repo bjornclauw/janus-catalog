@@ -76,7 +76,7 @@ Janus measures the rendered widget and reuses that height for the loading shell,
 ## Local styles
 
 - Named widgets can keep assets inside their own folder: `./assets/shared.css` resolves under the widget folder, so the folder can be copied to another vault or root.
-- Use a vault-relative path such as `Janus/lib/shared.css` only for a library shared by several widgets.
+- Inline blocks use a vault-relative path to a file you chose.
 - `../` is rejected; assets always stay inside the widget folder when you use `./`.
 - Inline blocks use vault-relative asset paths.
 - Remote stylesheets and fonts are rejected.

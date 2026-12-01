@@ -23,6 +23,7 @@ widgets/<id>/             self-contained widget folder
   assets/                 optional local assets, referenced as ./assets/...
   README.md
 skills/                   agent skills (kept out of the site)
+docs/                     widget guide, start guide and local-model guide
 site/                     static catalogue site
   assets/                 logo and other site assets
 scripts/                  new, validate, scan, catalog, build, serve
@@ -48,7 +49,7 @@ Validation writes `reports/validation.json` and `reports/validation.md`. The rep
 
 ## Install a widget
 
-The Janus root is configurable (default `Janus`; legacy vaults may use `_UI`). Download the widget's zip from the catalogue and extract it into `<vault>/<your Janus folder>/widgets/`, or copy the whole folder:
+The Janus root is configurable (default `Janus`). Download the widget's zip from the catalogue and extract it into `<vault>/<your Janus folder>/widgets/`, or copy the whole folder:
 
 ```text
 widgets/weather/  ->  <vault>/<your Janus folder>/widgets/weather/
@@ -72,6 +73,14 @@ The catalogue computes access from the source with a static scan: network hosts,
 Every widget has one category from a fixed list (`Plan`, `Track`, `Capture`, `Learn`, `Navigate`, `Analyze`, `Display`, `Layout`, `Automate`) and uses tags for its topic. The rules are in [CONTRIBUTING.md](CONTRIBUTING.md#categories).
 
 A maintainer records the reviewed version and file hash in `reviews/<id>.json` with `npm run review`; CI fails when the review is missing, stale, or does not acknowledge the scanner's high signals.
+
+## Documentation
+
+- [Start here](docs/start-here.md)
+- [Widget API and guide](docs/widget-api.md)
+- [Guide for local models](docs/llm-guide.md)
+
+The catalogue site lists widgets only; these guides live in the repository.
 
 ## Install the skills
 

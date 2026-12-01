@@ -14,7 +14,7 @@ This skill contains the complete reference. For the short version — valid bloc
 1. Find the vault root: the folder that contains `.obsidian`.
 2. Confirm the Janus plugin is enabled. The skill cannot install the plugin.
 3. Read `references/overview.md` and `references/api.md`. Use the exact methods, options and error codes the reference documents; do not invent API.
-4. Find the configured Janus vault root. The default is `Janus`; existing `_UI` vaults are detected and keep working. Read **Settings → Janus → Vault folder** or `.obsidian/plugins/janus/data.json` when it differs. A named widget must live under `<root>/widgets/<id>/` in the vault to appear in the picker.
+4. Find the configured Janus vault root. The default is `Janus`. Read **Settings → Janus → Vault folder** or `.obsidian/plugins/janus/data.json` when it differs. A named widget must live under `<root>/widgets/<id>/` in the vault to appear in the picker.
 5. Choose the shape:
    - One-off UI used in one note: an inline `@inline` block.
    - Reused, configurable or picker-visible UI: `<root>/widgets/<id>/` with `index.html`, `style.css` and `script.js`. Create the widgets folder if it does not exist.
@@ -59,7 +59,7 @@ document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
 
 - Use Obsidian theme variables: `--background-primary`, `--background-secondary`, `--background-modifier-border`, `--text-normal`, `--text-muted`, `--text-accent`, `--interactive-accent`, `--text-on-accent`, `--color-green`, `--color-red`, `--color-orange`. Do not hard-code hex colours.
 - The widget lives in a Shadow DOM. `html`, `body` and `:host` work; `:root` does not. Do not use `position: fixed`.
-- Use only vault-local classic `.js` and `.css` files. A named widget should use `./assets/...` so its folder is portable; a library shared by several widgets lives in `Janus/lib/`. Remote URLs and ES modules are rejected.
+- Use only vault-local classic `.js` and `.css` files. Keep them in the widget's own `./assets/...` folder so the folder is portable. Inline blocks use a vault-relative path. Remote URLs and ES modules are rejected.
 - The widget API is version 1; use the exact methods in `references/api.md` and do not invent methods.
 - Use `ui.state` for temporary UI state that should survive a re-render. Store most durable runtime values in note properties; a small durable choice may live in block config when the widget explicitly updates it. Reserve `Janus/data/` for files the widget creates, such as exports.
 - Clear timers, listeners and request controllers with `ui.onUnload`.

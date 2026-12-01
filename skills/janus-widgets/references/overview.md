@@ -12,11 +12,10 @@ Janus is installed like any Obsidian plugin: enable it from **Settings → Commu
 - The widget API is version **1**; the public signatures are in `types/janus-widgets.d.ts`.
 - Named widgets live under the configured **Vault folder**, default `Janus`: `Janus/widgets/<id>/`.
 - A named widget should keep its own assets in `./assets/` so the folder is portable.
-- Shared classic `.js` and `.css` files used by several widgets usually live in `Janus/lib/`.
 - Most durable runtime settings belong in note properties. A small durable choice can live in block config when the widget explicitly updates it. Files a widget creates, such as exports, can live in `Janus/data/`.
 - Inline blocks live directly in a note and need no widgets folder.
 
-If the plugin is missing, stop and tell the user to install Janus before testing. If the widgets folder is missing, create it when the user wants a named widget. Existing `_UI/widgets` vaults are detected as a legacy root; the **Vault folder** setting can be changed in **Settings → Janus**. The user can also hide the configured vault folder from the File explorer in settings; the paths and the picker still work.
+If the plugin is missing, stop and tell the user to install Janus before testing. If the widgets folder is missing, create it when the user wants a named widget. The **Vault folder** setting can be changed in **Settings → Janus**. The user can also hide the configured vault folder from the File explorer in settings; the paths and the picker still work.
 
 ## Block types
 
@@ -148,13 +147,10 @@ Widgets and inline blocks may load vault-local classic `.js` and `.css` files:
 <!-- Named widget: relative to its own folder -->
 <script src="./assets/library.js"></script>
 <link rel="stylesheet" href="./assets/shared.css">
-
-<!-- Shared vault library -->
-<script src="Janus/lib/library.js"></script>
 ```
 
 - Named widgets can use `./` paths relative to their folder; this keeps the widget portable across roots and renames.
-- Other paths are vault-relative and normalized. `Janus/lib/` is the convention for a library shared by several widgets.
+- Other paths are vault-relative and normalized.
 - Hidden folders, `..`, absolute paths, remote URLs and non-`.js`/`.css` files are rejected.
 - Inline blocks use vault-relative asset paths; they do not use `./` widget-relative paths.
 - Classic scripts only. `<script type="module">` and ES modules are rejected.
