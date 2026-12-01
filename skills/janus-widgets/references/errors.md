@@ -1,6 +1,6 @@
 # Error codes
 
-Errors from the `ui` API start with a code and a colon:
+Errors from the `janus` API start with a code and a colon:
 
 ```text
 NOT_FOUND: journal/2026-11-11.md
@@ -10,9 +10,9 @@ Catch the error and show a useful message:
 
 ```js
 try {
-  await ui.vault.write("Janus/data/export.txt", text);
+  await janus.vault.write("Janus/data/export.txt", text);
 } catch (error) {
-  await ui.notify(`Could not save: ${error.message}`);
+  await janus.notify(`Could not save: ${error.message}`);
 }
 ```
 

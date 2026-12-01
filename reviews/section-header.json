@@ -1,10 +1,10 @@
 {
   "id": "section-header",
   "version": "1.0.0",
-  "codeHash": "3462c76c1575f4dfbcd2d7659825d442f3c69b25028410392bad1ba44a1030a9",
+  "codeHash": "9a0a70fdf261ae71cb37d37c633170ae37fa4985782c693e2211e8ac64ff5ff1",
   "status": "reviewed",
   "reviewer": "Janus maintainers",
-  "reviewedAt": "2026-11-30",
+  "reviewedAt": "2026-12-01",
   "highSignals": 0,
   "notes": "Official sample; frontmatter writes reviewed."
 }

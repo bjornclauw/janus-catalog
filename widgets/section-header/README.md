@@ -7,7 +7,7 @@ An editable section heading with a number, title and subtitle. The values live i
 Copy this folder to `<vault>/<your Janus folder>/widgets/section-header/`. Then use:
 
 ````markdown
-```ui
+```janus
 section-header
 number: 1
 title: Section

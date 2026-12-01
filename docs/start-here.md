@@ -16,10 +16,10 @@ If the plugin is not installed, follow the installation steps in the Janus plugi
 
 ## 2. Add your first widget
 
-Install the `section-header` widget from the catalogue, or use one you wrote. Create a note and add a `ui` code block:
+Install the `section-header` widget from the catalogue, or use one you wrote. Create a note and add a `janus` code block:
 
 ````markdown
-```ui
+```janus
 section-header
 number: 1
 title: Section
@@ -29,7 +29,7 @@ title: Section
 The block renders the `section-header` widget. An empty block shows the widget picker instead:
 
 ````markdown
-```ui
+```janus
 ```
 ````
 
@@ -53,7 +53,7 @@ The header is only in Live Preview. Reading view and PDF export show the widget 
 Configuration lines go under the widget name:
 
 ````markdown
-```ui
+```janus
 section-header
 number: 2
 title: Root cause
@@ -72,19 +72,19 @@ Some widgets write their own config. The catalogue weather widget saves its sele
 For a one-off UI, put `@inline` on the first line and write the HTML, CSS and JavaScript directly in the note:
 
 ````markdown
-```ui
+```janus
 @inline
 <div id="demo">Loading…</div>
 <style>
 #demo { padding: 12px; border: 1px solid var(--background-modifier-border); border-radius: 8px; }
 </style>
 <script>
-document.getElementById("demo").textContent = `Today: ${ui.dates.today()}`;
+document.getElementById("demo").textContent = `Today: ${janus.dates.today()}`;
 </script>
 ```
 ````
 
-Inline blocks use the same `ui` API and Shadow DOM as named widgets. Add a trailing `@config` section when the block needs configuration lines.
+Inline blocks use the same `janus` API and Shadow DOM as named widgets. Add a trailing `@config` section when the block needs configuration lines.
 
 To keep an inline block as a reusable widget, use **Save as widget** in the header or the command palette. Janus writes `Janus/widgets/<id>/index.html`, `style.css` and `script.js`.
 
@@ -110,7 +110,7 @@ Open **Settings → Janus** to control:
 - whether inline blocks run;
 - whether local assets load.
 
-These settings restrict actions through the `ui` API. They are not a sandbox: widget code runs with full Obsidian and Electron privileges.
+These settings restrict actions through the `janus` API. They are not a sandbox: widget code runs with full Obsidian and Electron privileges.
 
 ## 8. Reading view and PDF
 

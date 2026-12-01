@@ -4,7 +4,7 @@ Every widget is reviewed source code. Keep the folder self-contained and the met
 
 ## Before you start
 
-- The widget API is version 1. Do not invent `ui` methods; see `skills/janus-widgets/references/api.md`.
+- The widget API is version 1. Do not invent `janus` methods; see `skills/janus-widgets/references/api.md`.
 - A widget must have a license. Use an SPDX identifier such as `MIT`, `Apache-2.0` or `CC0-1.0`.
 - Do not submit code you cannot explain, license or maintain.
 

@@ -5,13 +5,13 @@ Janus is not a sandbox.
 - Widgets and inline blocks run with full Obsidian/Electron privileges, like DataviewJS.
 - They can access `app`, `require`, the vault, the network and the filesystem.
 - The Shadow DOM isolates CSS and DOM, not JavaScript.
-- The `ui` API checks paths, extensions and sizes, but widget code can bypass it with `app`.
+- The `janus` API checks paths, extensions and sizes, but widget code can bypass it with `app`.
 - Remote URLs and ES modules are rejected for local asset loading, but a widget can still use `fetch` or other browser APIs directly.
-- Deleting through the `ui` API moves files to the trash, never permanently.
+- Deleting through the `janus` API moves files to the trash, never permanently.
 
 ## API guardrails
 
-The **Settings → Janus** values limit the `ui` API:
+The **Settings → Janus** values limit the `janus` API:
 
 - write folders;
 - writable extensions;

@@ -1,18 +1,18 @@
-# Janus ui API
+# Janus widget API
 
-API version **1**. All methods are available on the `ui` object passed to a widget script. Read [errors.md](errors.md) for the error codes.
+API version **1**. All methods are available on the `janus` object passed to a widget script. This is the data and platform API: there are no layout or chrome helpers here. For menus, dialogs and popovers, use standard HTML. Read [errors.md](errors.md) for the error codes.
 
 Named widgets may use asset paths relative to their folder, such as `./assets/icon.js`; the path resolves under the widget folder. Inline blocks remain vault-relative. Remote URLs and `../` are rejected.
 
-## `ui.context`
+## `janus.context`
 
 | Field | Meaning |
 | --- | --- |
 | `widget` | Widget id, or `"inline"` for an inline block. |
 | `sourcePath` | Path of the note containing the block. |
-| `config` | Read-only `key: value` object; updated in place after `ui.block.setConfig`. |
+| `config` | Read-only `key: value` object; updated in place after `janus.block.setConfig`. |
 
-## `ui.vault`
+## `janus.vault`
 
 Paths are vault-relative and use `/`. Paths with `..`, hidden folders (`.obsidian`, `.trash`, …) and colons are rejected.
 
@@ -41,7 +41,7 @@ Paths are vault-relative and use `/`. Paths with `..`, hidden folders (`.obsidia
 `options.fields` limits returned frontmatter to those keys:
 
 ```js
-await ui.vault.listNotes("journal", { fields: ["date", "start", "stop"] });
+await janus.vault.listNotes("journal", { fields: ["date", "start", "stop"] });
 ```
 
 `options.from` and `options.to` (`YYYY-MM-DD`) filter on `options.dateField` (default `date`) or, if that is missing, on a `DD-MM-YYYY` file name.
@@ -49,21 +49,21 @@ await ui.vault.listNotes("journal", { fields: ["date", "start", "stop"] });
 ### Safe overwrite
 
 ```js
-const info = await ui.vault.stat("Janus/data/export.json");
-await ui.vault.write("Janus/data/export.json", next, {
+const info = await janus.vault.stat("Janus/data/export.json");
+await janus.vault.write("Janus/data/export.json", next, {
   expectedMtime: info ? info.mtime : null
 });
 ```
 
 If the `mtime` does not match, the write fails with `CONFLICT`. Without `expectedMtime`, `write` overwrites without checking.
 
-## `ui.frontmatter`
+## `janus.frontmatter`
 
 ```js
-const fm = await ui.frontmatter.get();                    // current note
-const fm = await ui.frontmatter.get("journal/11-11-2026.md");
+const fm = await janus.frontmatter.get();                    // current note
+const fm = await janus.frontmatter.get("journal/11-11-2026.md");
 
-await ui.frontmatter.update("journal/11-11-2026.md", {
+await janus.frontmatter.update("journal/11-11-2026.md", {
   start: "07:30",
   stop: "16:00",
   absent: null                                            // null deletes the property
@@ -74,35 +74,35 @@ await ui.frontmatter.update("journal/11-11-2026.md", {
 
 ## Block config
 
-`ui.context.config` is a snapshot of the block's key-value lines. Edit them with **More actions → Edit config**. A widget can deliberately update its own block config with `ui.block.setConfig`:
+`janus.context.config` is a snapshot of the block's key-value lines. Edit them with **More actions → Edit config**. A widget can deliberately update its own block config with `janus.block.setConfig`:
 
 ```js
-await ui.block.setConfig({ city: "Gent, Belgium" });
+await janus.block.setConfig({ city: "Gent, Belgium" });
 ```
 
 This edits the note source and follows Obsidian's normal re-render lifecycle, so `script.js` runs again. Use it for small durable choices that make sense as visible block settings; use note properties for other durable runtime values.
 
-Use `ui.state` for temporary UI state and `ui.frontmatter.update` for most durable runtime values. Use `ui.block.setConfig` when a small durable choice should remain visible in the block. Either note write may trigger a normal rebuild; restore the UI from its saved value when the script runs again. Use `ui.vault.writeJSON` for files the widget creates, such as exports, not for runtime settings.
+Use `janus.state` for temporary UI state and `janus.frontmatter.update` for most durable runtime values. Use `janus.block.setConfig` when a small durable choice should remain visible in the block. Either note write may trigger a normal rebuild; restore the UI from its saved value when the script runs again. Use `janus.vault.writeJSON` for files the widget creates, such as exports, not for runtime settings.
 
-## `ui.navigation`
+## `janus.navigation`
 
 ```js
-await ui.navigation.open("journal/12-11-2026.md");
-await ui.navigation.open("journal/12-11-2026.md", { newPane: true });
+await janus.navigation.open("journal/12-11-2026.md");
+await janus.navigation.open("journal/12-11-2026.md", { newPane: true });
 ```
 
 Markdown notes only.
 
-## `ui.dates`
+## `janus.dates`
 
 ```js
-const today = ui.dates.today(); // "2026-11-11", local time
+const today = janus.dates.today(); // "2026-11-11", local time
 ```
 
-## `ui.events`
+## `janus.events`
 
 ```js
-const off = ui.events.on("modify", payload => {
+const off = janus.events.on("modify", payload => {
   console.log(payload.path);
 });
 
@@ -122,39 +122,39 @@ off(); // stop listening
 Pass a filter as the third argument to avoid receiving every vault event:
 
 ```js
-ui.events.on("modify", payload => refresh(payload.path), { folder: "journal" });
-ui.events.on("modify", payload => refresh(payload.path), { path: "inbox.md" });
-ui.events.on("rename", payload => refresh(payload.path), { folder: "journal", recursive: false });
+janus.events.on("modify", payload => refresh(payload.path), { folder: "journal" });
+janus.events.on("modify", payload => refresh(payload.path), { path: "inbox.md" });
+janus.events.on("rename", payload => refresh(payload.path), { folder: "journal", recursive: false });
 ```
 
 `path` matches one note; `folder` matches its direct children, or all descendants unless `recursive: false`. Do not use both. The filter runs before your handler.
 
-## `ui.metadata`
+## `janus.metadata`
 
 Reads Obsidian's metadata cache for the current note or a path:
 
 ```js
-ui.metadata.tags();              // ["#project", "#2026"]
-ui.metadata.aliases();           // ["Alias"]
-ui.metadata.headings();          // [{ heading: "Intro", level: 1 }]
-ui.metadata.links();             // [{ link: "Note", original: "[[Note]]", displayText: "Note" }]
-ui.metadata.backlinks();         // [{ path: "journal/source.md", count: 2 }]
+janus.metadata.tags();              // ["#project", "#2026"]
+janus.metadata.aliases();           // ["Alias"]
+janus.metadata.headings();          // [{ heading: "Intro", level: 1 }]
+janus.metadata.links();             // [{ link: "Note", original: "[[Note]]", displayText: "Note" }]
+janus.metadata.backlinks();         // [{ path: "journal/source.md", count: 2 }]
 ```
 
 - Tags include frontmatter and inline tags, with their leading `#`.
 - `links` are outgoing links; `backlinks` are derived from `resolvedLinks` and scan the cache.
-- All methods default to `ui.context.sourcePath`.
+- All methods default to `janus.context.sourcePath`.
 - These are read-only; they do not update the cache.
 
-## `ui.state`
+## `janus.state`
 
 Temporary storage that survives a re-render of the note:
 
 ```js
-const saved = await ui.state.get("collapsed"); // value or null
-await ui.state.set("collapsed", true);
-await ui.state.delete("collapsed");
-await ui.state.clear();
+const saved = await janus.state.get("collapsed"); // value or null
+await janus.state.set("collapsed", true);
+await janus.state.delete("collapsed");
+await janus.state.clear();
 ```
 
 - Lives in plugin memory, not the vault.
@@ -164,27 +164,27 @@ await ui.state.clear();
 - Disappears when the plugin reloads.
 - Use it for temporary UI state (open/closed, selected tab), not durable runtime values. Store most durable values in note properties; use block config for a small durable choice only when the widget explicitly writes it. `Janus/data/` is for files the widget creates.
 
-## `ui.notify` and `ui.confirm`
+## `janus.notify` and `janus.confirm`
 
 ```js
-ui.notify("Saved");
-const ok = await ui.confirm("Move this note to the trash?");
+janus.notify("Saved");
+const ok = await janus.confirm("Move this note to the trash?");
 ```
 
 - `notify(message)` shows an Obsidian notice.
 - `confirm(message)` shows a modal confirmation and returns `true`/`false`.
 
-## `ui.onUnload`
+## `janus.onUnload`
 
 ```js
-ui.onUnload(() => clearInterval(timer));
+janus.onUnload(() => clearInterval(timer));
 ```
 
 Registers a callback when the widget disappears or is rebuilt. Use it for timers, fetch aborts and global listeners. It returns an unsubscribe function.
 
 ## Write policy
 
-These settings restrict writes made **through the `ui` API**. They are not a security boundary; widget code can use `app` directly.
+These settings restrict writes made **through the `janus` API**. They are not a security boundary; widget code can use `app` directly.
 
 - **Write folders** — empty means the whole vault, except hidden folders.
 - **Writable extensions** — default `md,txt,json,csv,tsv,yaml,yml`.

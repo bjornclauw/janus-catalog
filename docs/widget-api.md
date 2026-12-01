@@ -11,7 +11,7 @@ Widgets are rendered **directly** in the note, inside a Shadow DOM. That means:
 - CSS and DOM are scoped per widget;
 - widget JavaScript runs with full Obsidian privileges, like DataviewJS.
 
-The `ui` API is a convenience layer for vault access. It is **not a sandbox**: widget code can also directly access `app`, `require`, the network and your filesystem. Only run widgets you trust.
+The `janus` API is a convenience layer for vault access. It is **not a sandbox**: widget code can also directly access `app`, `require`, the network and your filesystem. Only run widgets you trust.
 
 ## File structure
 
@@ -30,7 +30,7 @@ Janus/widgets/<widget-id>/
 2. creates a host element with a Shadow DOM;
 3. injects `style.css` into the Shadow DOM;
 4. puts the `<body>` content into the Shadow DOM;
-5. runs `script.js` with `ui`, `root`, `host`, `document` and `window`.
+5. runs `script.js` with `janus`, `root`, `host`, `document` and `window`.
 
 The `document` and `window` objects your script receives are scoped proxies. `document.getElementById()` searches inside the widget, and `document.body` is the widget body. `root` is the ShadowRoot and `host` is the element in the note.
 
@@ -39,7 +39,7 @@ The `document` and `window` objects your script receives are scoped proxies. `do
 Use a widget from the catalogue or one you wrote:
 
 ````markdown
-```ui
+```janus
 section-header
 number: 1
 title: Section
@@ -49,7 +49,7 @@ title: Section
 Optional configuration goes as `key: value` lines under the widget name:
 
 ````markdown
-```ui
+```janus
 section-header
 number: 1
 title: Root cause
@@ -57,21 +57,21 @@ subtitle: Why the line stopped
 ```
 ````
 
-The values `true`/`false` become booleans, numbers become numbers, the rest stays text. The configuration is available as `ui.context.config`. A `height` is not needed; the widget grows with the note.
+The values `true`/`false` become booleans, numbers become numbers, the rest stays text. The configuration is available as `janus.context.config`. A `height` is not needed; the widget grows with the note.
 
 ## Inline blocks
 
 Put `@inline` on the first line to render HTML, CSS and JavaScript directly from the note:
 
 ````markdown
-```ui
+```janus
 @inline
 <div id="demo">Loading…</div>
 <style>
 #demo { padding: 12px; border: 1px solid var(--background-modifier-border); }
 </style>
 <script>
-document.getElementById("demo").textContent = `Today: ${ui.dates.today()}`;
+document.getElementById("demo").textContent = `Today: ${janus.dates.today()}`;
 </script>
 ```
 ````
@@ -81,25 +81,25 @@ Detection is marker-only. An empty block is the picker; a block starting with `@
 Inline content is one HTML document or fragment. The plugin:
 
 1. extracts every `<style>` into the Shadow DOM CSS;
-2. removes `<script>` from the markup and runs the scripts in order with `ui`, `root`, `host`, `document` and `window`;
+2. removes `<script>` from the markup and runs the scripts in order with `janus`, `root`, `host`, `document` and `window`;
 3. uses the same mounting, scoping, events, state and unload path as a widget.
 
-`ui.context.widget` is `"inline"` and `ui.context.config` is `{}` unless the block has a trailing `@config` section. `ui.frontmatter.get()` and `update()` without a path target the note containing the block. Inline blocks usually need no configuration; use a widget when configuration is central to the UI.
+`janus.context.widget` is `"inline"` and `janus.context.config` is `{}` unless the block has a trailing `@config` section. `janus.frontmatter.get()` and `update()` without a path target the note containing the block. Inline blocks usually need no configuration; use a widget when configuration is central to the UI.
 
 Optional inline config goes after the code, before the closing fence:
 
-```ui
+```janus
 @inline
 <div>x</div>
 @config
 accent: blue
 ```
 
-`ui.block.setConfig` can rewrite those lines, just like a named widget. Without an `@config` section it returns `CONFIG_UNSUPPORTED`.
+`janus.block.setConfig` can rewrite those lines, just like a named widget. Without an `@config` section it returns `CONFIG_UNSUPPORTED`.
 
 Embedded `<style>` and `<script>` are supported. Vault-local classic assets and stylesheets are also supported; remote URLs and ES modules are rejected. See **Local assets** below.
 
-If the code contains triple backticks, use a longer outer fence (four or more backticks) around the `ui` block.
+If the code contains triple backticks, use a longer outer fence (four or more backticks) around the `janus` block.
 
 ### Frontmatter updates
 
@@ -107,14 +107,14 @@ A rendered block does not re-run by itself when you edit frontmatter in the Prop
 
 ```js
 function onVaultChange(payload) {
-  if (payload.path !== ui.context.sourcePath) return;
+  if (payload.path !== janus.context.sourcePath) return;
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(render, 50);
 }
 
-ui.events.on("metadata", onVaultChange);
-ui.events.on("modify", onVaultChange);
-ui.onUnload(() => clearTimeout(refreshTimer));
+janus.events.on("metadata", onVaultChange);
+janus.events.on("modify", onVaultChange);
+janus.onUnload(() => clearTimeout(refreshTimer));
 ```
 
 `metadata` covers frontmatter/cache changes; `modify` covers file changes that arrive first. Both fire for every file, so always check `payload.path`. The same pattern applies to named widgets.
@@ -172,13 +172,38 @@ Janus/widgets/barcode/
 
 `index.html` loads `./assets/JsBarcode.all.min.js`, and `script.js` calls `JsBarcode("#barcode", "123456789012", { format: "CODE128" })`.
 
+## Floating layers
+
+Build the menu or panel as normal HTML inside the widget, mark it, and show/hide it with `hidden`:
+
+```html
+<div id="menu" role="menu" hidden>
+  <button type="button">Edit</button>
+  <button type="button">Delete</button>
+</div>
+```
+
+`role="menu"` is a list of actions, `role="dialog"` a form or panel, and `role="alertdialog"` a question that needs an answer. While the element is visible, Janus moves the same element to a host layer outside the widget and pins it at its on-screen position. The block height does not change and the element is not clipped by the note.
+
+Your event handlers, focus behavior and outside-click logic keep working because the element itself is moved. Do not grow the widget with `min-height` to make room for a menu; that workaround is no longer needed. Close the element by setting `hidden` again.
+
+Janus closes a layer on an outside click, Escape and a window resize. A menu also closes when the note scrolls; a dialog stays open, so a half-filled form is not lost. Focus returns to the element that had it before the layer opened.
+
+The element is returned to its original place when hidden, or when the widget unloads. `root.querySelector` still finds a moved element, so helpers that look nodes up by id keep working.
+
+Mark the outermost element only. If a marked panel contains another marked element, the outer one moves and the inner one travels with it; only the outer element is positioned and closed by Janus.
+
+For anything that is not a menu or a dialog, use the browser's `popover`. Janus does not move, observe or close a popover, and it leaves a native `<dialog>` element alone as well.
+
+A short text hint is not a layer: use the native `title` attribute, with `aria-label` for the accessible name. Reach for `popover` only when the content is rich (a preview, a list, a control panel).
+
 ## Catalogue widgets
 
-The official `weather` and `section-header` widgets live in the [Janus catalogue](https://github.com/bjornclauw/janus-catalog/tree/main/widgets). They use the same API described here, including `ui.block.setConfig`, `ui.frontmatter` and network access.
+The official `weather` and `section-header` widgets live in the [Janus catalogue](https://github.com/bjornclauw/janus-catalog/tree/main/widgets). They use the same API described here, including `janus.block.setConfig`, `janus.frontmatter` and network access.
 
 ## Picker
 
-An empty `ui` code block shows a picker with all valid widgets from `Janus/widgets`. Click a card to put the widget name into the code block; the indentation of the fence is preserved.
+An empty `janus` code block shows a picker with all valid widgets from `Janus/widgets`. Click a card to put the widget name into the code block; the indentation of the fence is preserved.
 
 The picker reads optional info from `index.html`:
 
@@ -221,7 +246,7 @@ html, body {
 
 ```js
 (async () => {
-  const notes = await ui.vault.listNotes("journal");
+  const notes = await janus.vault.listNotes("journal");
   const app = document.getElementById("app");
   app.textContent = `${notes.length} notes`;
 })();
@@ -244,11 +269,11 @@ The plugin calls your script with those parameters. You do not need to define th
 ```js
 (() => {
   const app = root.querySelector("#app");
-  app.textContent = `Widget: ${ui.context.widget}`;
+  app.textContent = `Widget: ${janus.context.widget}`;
 })();
 ```
 
-## `ui.context`
+## `janus.context`
 
 | Field | Meaning |
 | --- | --- |
@@ -256,7 +281,7 @@ The plugin calls your script with those parameters. You do not need to define th
 | `sourcePath` | Path of the note containing the widget. |
 | `config` | Object with the `key: value` lines from the code block. |
 
-## `ui.vault`
+## `janus.vault`
 
 All paths are relative to the vault and use `/`. Paths with `..`, hidden folders (`.obsidian`, `.trash`, …) and colons are rejected.
 
@@ -289,21 +314,21 @@ All paths are relative to the vault and use `/`. Paths with `..`, hidden folders
 ### Safe overwrite
 
 ```js
-const info = await ui.vault.stat("Janus/data/dashboard.json");
-await ui.vault.write("Janus/data/dashboard.json", next, {
+const info = await janus.vault.stat("Janus/data/dashboard.json");
+await janus.vault.write("Janus/data/dashboard.json", next, {
   expectedMtime: info ? info.mtime : null
 });
 ```
 
 If the `mtime` does not match, the write fails with `CONFLICT`. Without `expectedMtime`, `write` overwrites without checking.
 
-## `ui.frontmatter`
+## `janus.frontmatter`
 
 ```js
-const fm = await ui.frontmatter.get();                    // current note
-const fm = await ui.frontmatter.get("journal/11-11-2026.md");
+const fm = await janus.frontmatter.get();                    // current note
+const fm = await janus.frontmatter.get("journal/11-11-2026.md");
 
-await ui.frontmatter.update("journal/11-11-2026.md", {
+await janus.frontmatter.update("journal/11-11-2026.md", {
   start: "07:30",
   stop: "16:00",
   absent: null                                            // null deletes the property
@@ -312,36 +337,36 @@ await ui.frontmatter.update("journal/11-11-2026.md", {
 
 `update` uses Obsidian's `processFrontMatter`, so YAML stays intact.
 
-## `ui.block`
+## `janus.block`
 
 ```js
-await ui.block.setConfig({ title: "Root cause", number: 2 });
-await ui.block.setConfig({ subtitle: null });             // null removes the line
+await janus.block.setConfig({ title: "Root cause", number: 2 });
+await janus.block.setConfig({ subtitle: null });             // null removes the line
 ```
 
-`setConfig(patch)` writes `key: value` lines into the current named widget's `ui` code block. It preserves the rest of the block and the note's line endings. Obsidian re-renders the block and `script.js` runs again; Janus shows its loading shell in the new block while the widget files load. Values may be text, numbers or booleans; `null` removes a key. Use it for a small durable choice the widget explicitly manages and keep transient UI state in `ui.state`.
+`setConfig(patch)` writes `key: value` lines into the current named widget's `janus` code block. It preserves the rest of the block and the note's line endings. Obsidian re-renders the block and `script.js` runs again; Janus shows its loading shell in the new block while the widget files load. Values may be text, numbers or booleans; `null` removes a key. Use it for a small durable choice the widget explicitly manages and keep transient UI state in `janus.state`.
 
 This works for named widgets and for inline blocks that have an `@config` section. Inline blocks without `@config` have no config lines and return `CONFIG_UNSUPPORTED`. If the renderer cannot locate the block, it returns `BLOCK_NOT_FOUND`; if no block editor is available, `BLOCK_EDIT_UNAVAILABLE`.
 
-## `ui.navigation`
+## `janus.navigation`
 
 ```js
-await ui.navigation.open("journal/12-11-2026.md");
-await ui.navigation.open("journal/12-11-2026.md", { newPane: true });
+await janus.navigation.open("journal/12-11-2026.md");
+await janus.navigation.open("journal/12-11-2026.md", { newPane: true });
 ```
 
 Markdown notes only.
 
-## `ui.dates`
+## `janus.dates`
 
 ```js
-const today = await ui.dates.today(); // "2026-11-11", local time
+const today = await janus.dates.today(); // "2026-11-11", local time
 ```
 
-## `ui.events`
+## `janus.events`
 
 ```js
-const off = ui.events.on("modify", payload => {
+const off = janus.events.on("modify", payload => {
   console.log(payload.path);
 });
 
@@ -363,33 +388,33 @@ Available events:
 Pass a filter as the third argument to avoid every vault event:
 
 ```js
-ui.events.on("modify", payload => refresh(payload.path), { folder: "journal" });
-ui.events.on("modify", payload => refresh(payload.path), { path: "inbox.md" });
+janus.events.on("modify", payload => refresh(payload.path), { folder: "journal" });
+janus.events.on("modify", payload => refresh(payload.path), { path: "inbox.md" });
 ```
 
 `path` matches one note; `folder` matches direct children, or all descendants unless `recursive: false`. Do not use both.
 
-## `ui.metadata`
+## `janus.metadata`
 
 ```js
-ui.metadata.tags();      // ["#project", "#2026"]
-ui.metadata.aliases();   // ["Alias"]
-ui.metadata.headings();  // [{ heading: "Intro", level: 1 }]
-ui.metadata.links();     // [{ link: "Note", original: "[[Note]]", displayText: "Note" }]
-ui.metadata.backlinks(); // [{ path: "journal/source.md", count: 2 }]
+janus.metadata.tags();      // ["#project", "#2026"]
+janus.metadata.aliases();   // ["Alias"]
+janus.metadata.headings();  // [{ heading: "Intro", level: 1 }]
+janus.metadata.links();     // [{ link: "Note", original: "[[Note]]", displayText: "Note" }]
+janus.metadata.backlinks(); // [{ path: "journal/source.md", count: 2 }]
 ```
 
 All methods default to the note containing the widget. Tags include frontmatter and inline tags. `backlinks` scans `resolvedLinks` and is not indexed separately.
 
-## `ui.state`
+## `janus.state`
 
 Small, temporary storage that survives a re-render of the note:
 
 ```js
-const saved = await ui.state.get("collapsed"); // value or null
-await ui.state.set("collapsed", true);
-await ui.state.delete("collapsed");
-await ui.state.clear();
+const saved = await janus.state.get("collapsed"); // value or null
+await janus.state.set("collapsed", true);
+await janus.state.delete("collapsed");
+await janus.state.clear();
 ```
 
 - Lives in the plugin's memory, not in the vault.
@@ -398,20 +423,20 @@ await ui.state.clear();
 - Disappears when the plugin is reloaded.
 - Use it for UI state (open/closed, selected tab), not for persistent data. Write that to a note or `Janus/data/*.json`.
 
-## `ui.notify` and `ui.confirm`
+## `janus.notify` and `janus.confirm`
 
 ```js
-ui.notify("Saved");
-const ok = await ui.confirm("Move this note to the trash?");
+janus.notify("Saved");
+const ok = await janus.confirm("Move this note to the trash?");
 ```
 
 - `notify(message)` shows an Obsidian notice.
 - `confirm(message)` shows a modal confirmation and returns `true`/`false`.
 
-## `ui.onUnload`
+## `janus.onUnload`
 
 ```js
-ui.onUnload(() => clearInterval(timer));
+janus.onUnload(() => clearInterval(timer));
 ```
 
 Registers a callback that runs when the widget disappears from the note or is rebuilt. Use it for timers, fetch aborts and global listeners. The function returns an unsubscribe function.
@@ -439,7 +464,7 @@ Error messages start with a code, for example `PATH_INVALID: ...`.
 ### Dashboard over your journal
 
 ```js
-const notes = await ui.vault.listNotes("journal", {
+const notes = await janus.vault.listNotes("journal", {
   from: "2026-11-09",
   to: "2026-11-15",
   fields: ["date", "start", "stop"]
@@ -453,9 +478,9 @@ The plugin filters by date and reads only the notes within the range. Use `readM
 
 ```js
 async function capture(text) {
-  const day = await ui.dates.today();
-  await ui.vault.append("inbox.md", `- ${day} ${text}\n`);
-  await ui.notify("Added to inbox");
+  const day = await janus.dates.today();
+  await janus.vault.append("inbox.md", `- ${day} ${text}\n`);
+  await janus.notify("Added to inbox");
 }
 ```
 
@@ -469,7 +494,7 @@ const schedule = () => {
 };
 
 for (const name of ["modify", "create", "delete", "rename"]) {
-  ui.events.on(name, payload => {
+  janus.events.on(name, payload => {
     if ((payload.path || "").startsWith("journal/")) schedule();
   });
 }
@@ -505,12 +530,12 @@ Janus hides `.janus-no-print` in print and PDF export. Put buttons, toolbars and
 
 ## Important: writing to the containing note
 
-If a widget writes to the note it lives in, Obsidian re-renders the note. The widget is rebuilt and `script.js` runs again; Janus shows the loading shell in the new block while the files load. Keep transient UI state in `ui.state`, durable values in frontmatter or block config, and clean up with `ui.onUnload`. Avoid loops: do not write again on every `modify` event.
+If a widget writes to the note it lives in, Obsidian re-renders the note. The widget is rebuilt and `script.js` runs again; Janus shows the loading shell in the new block while the files load. Keep transient UI state in `janus.state`, durable values in frontmatter or block config, and clean up with `janus.onUnload`. Avoid loops: do not write again on every `modify` event.
 
 ## Security
 
 - Widgets run with full Obsidian/Electron privileges, like DataviewJS.
 - They can directly access `app`, `require`, your vault, the network and your filesystem.
 - The Shadow DOM isolates CSS and DOM, not JavaScript.
-- `ui` paths, extensions and size limits are guardrails for the `ui` API, not a sandbox.
+- Path, extension and size limits are guardrails for the `janus` API, not a sandbox.
 - Only run widgets you wrote yourself or fully reviewed.

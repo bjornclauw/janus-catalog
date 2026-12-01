@@ -20,7 +20,7 @@
 - Confirm `@inline` is the first line and is spelled correctly.
 - Confirm **Enable inline blocks** is on.
 - Check the console for a script error.
-- If the content contains triple backticks, use four or more backticks around the `ui` fence.
+- If the content contains triple backticks, use four or more backticks around the `janus` fence.
 
 ## A local asset is blocked
 
@@ -33,9 +33,9 @@ Check the path and extension:
 - confirm **Allow local assets** is on;
 - confirm the file exists at the path.
 
-## A widget calls `ui.block.setConfig`
+## A widget calls `janus.block.setConfig`
 
-`ui.block.setConfig` is available for a small durable choice that belongs in the widget's key-value settings. Its write edits the note source and normally rebuilds the widget. Use `ui.state` for temporary choices and note properties for other durable runtime values; reserve `Janus/data/` for files the widget creates.
+`janus.block.setConfig` is available for a small durable choice that belongs in the widget's key-value settings. Its write edits the note source and normally rebuilds the widget. Use `janus.state` for temporary choices and note properties for other durable runtime values; reserve `Janus/data/` for files the widget creates.
 
 ## Edit config is empty
 

@@ -80,7 +80,7 @@ Describe the widget, its configuration and any network or vault access.
 Copy this folder to \`<vault>/<your Janus folder>/widgets/${id}/\`.
 
 \`\`\`\`markdown
-\`\`\`ui
+\`\`\`janus
 ${id}
 \`\`\`
 \`\`\`\`

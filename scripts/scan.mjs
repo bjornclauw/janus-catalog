@@ -23,7 +23,7 @@ const LOOP_TYPES = new Set([
 const ITERATION_METHODS = new Set(["map", "forEach", "filter", "reduce", "some", "every", "flatMap"]);
 const DESTRUCTIVE = new Set(["delete", "trash", "remove", "rmdir", "unlink", "rm", "rmdirSync", "unlinkSync", "rmSync"]);
 const MOVE = new Set(["move", "rename", "renameSync", "moveSync"]);
-const FILE_ROOTS = /^(?:ui\.vault|app\.vault|app\.fileManager|this\.app\.(?:vault|fileManager)|vault|adapter|fs)(?:\.|$)/;
+const FILE_ROOTS = /^(?:janus\.vault|app\.vault|app\.fileManager|this\.app\.(?:vault|fileManager)|vault|adapter|fs)(?:\.|$)/;
 const FS_RECEIVERS = /^(?:fs|adapter|vault\.adapter|app\.vault\.adapter)(?:\.|$)/;
 const HIGH_RISK_MODULES = new Set(["child_process", "fs", "fs/promises", "os", "process", "electron"]);
 const VAULT_READ = new Set(["listNotes", "listFiles", "read", "readMany", "readJSON", "stat", "exists", "getResourcePath"]);
@@ -164,13 +164,13 @@ export function scanScript(source, { file = "script.js" } = {}) {
     if (node.type === "VariableDeclarator" && node.id?.type === "Identifier" && node.init
       && (node.init.type === "MemberExpression" || node.init.type === "Identifier")) {
       const value = resolve(memberPath(node.init));
-      if (/^(?:ui|app)\./.test(value)) aliases.set(node.id.name, value);
+      if (/^(?:janus|app)\./.test(value)) aliases.set(node.id.name, value);
       return;
     }
 
     if (node.type === "MemberExpression" && node.computed
       && node.property?.type !== "Literal"
-      && /^(?:ui|app)(?:\.|$)/.test(resolve(memberPath(node.object)))) {
+      && /^(?:janus|app)(?:\.|$)/.test(resolve(memberPath(node.object)))) {
       findings.push(finding("high", "dynamic-api-access", "api member is chosen at runtime; the scanner cannot verify the call", file, line));
     }
 
@@ -229,7 +229,7 @@ export function scanScript(source, { file = "script.js" } = {}) {
       findings.push(finding(
         HIGH_RISK_MODULES.has(moduleName) ? "high" : "warn",
         "require",
-        `require("${moduleName}") bypasses the ui API`,
+        `require("${moduleName}") bypasses the janus API`,
         file,
         line
       ));
@@ -253,21 +253,21 @@ export function scanScript(source, { file = "script.js" } = {}) {
     if (callee.startsWith("process.")) mark("hostAccess");
 
     if (callee.startsWith("app.") && OBSIDIAN_APP.has(callee.split(".")[1])) {
-      findings.push(finding("warn", "app-access", "direct Obsidian app access; the ui API is safer and portable", file, line));
+      findings.push(finding("warn", "app-access", "direct Obsidian app access; the janus API is safer and portable", file, line));
       mark("hostAccess");
     }
 
-    if (callee.startsWith("ui.vault.")) {
+    if (callee.startsWith("janus.vault.")) {
       const method = callee.split(".")[2];
       if (VAULT_READ.has(method)) mark("vaultRead");
       if (VAULT_WRITE.has(method)) mark("vaultWrite");
       if (method === "move") mark("vaultMove");
       if (DESTRUCTIVE.has(method)) mark("vaultDelete");
     }
-    if (callee === "ui.frontmatter.get" || callee.startsWith("ui.metadata.")) mark("vaultRead");
-    if (callee === "ui.frontmatter.update") mark("frontmatterWrite");
-    if (callee === "ui.block.setConfig") mark("blockConfig");
-    if (callee === "ui.navigation.open") mark("navigation");
+    if (callee === "janus.frontmatter.get" || callee.startsWith("janus.metadata.")) mark("vaultRead");
+    if (callee === "janus.frontmatter.update") mark("frontmatterWrite");
+    if (callee === "janus.block.setConfig") mark("blockConfig");
+    if (callee === "janus.navigation.open") mark("navigation");
 
     if (callee.startsWith("navigator.geolocation")) mark("geolocation");
     if (callee.startsWith("navigator.clipboard")) mark("clipboard");

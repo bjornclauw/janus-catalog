@@ -1,13 +1,30 @@
 ---
 name: janus-widgets
-description: Build or change Janus widgets and inline UI blocks in an Obsidian vault using the vault's ui API. Use when the user asks for a widget, panel, dashboard, chart, form, or inline UI in an Obsidian note.
+description: Build or change Janus widgets and inline UI blocks in an Obsidian vault using the vault's janus API. Use when the user asks for a widget, panel, dashboard, chart, form, or inline UI in an Obsidian note.
 ---
 
 # Build Janus widgets
 
 Janus renders plain HTML, CSS and JavaScript inside Obsidian notes. There is no build step. A widget is either a named three-file widget or an inline block in a note.
 
-This skill contains the complete reference. For the short version — valid blocks, config and print rules only — use the `janus-quickstart` skill. The Janus plugin must be installed in Obsidian for a `ui` block to render. Paths below use the default vault root `Janus`; if the user configured a different root, substitute it.
+This skill contains the complete reference. For the short version — valid blocks, config and print rules only — use the `janus-quickstart` skill. The Janus plugin must be installed in Obsidian for a `janus` block to render. Paths below use the default vault root `Janus`; if the user configured a different root, substitute it.
+
+## Choose the surface first
+
+Do not reach for the API when HTML already answers the question. Work down this list:
+
+1. Content that stays in the note → HTML and CSS. No layer, no API.
+2. Show or hide something in place → `hidden`.
+3. Pick one value → native `<select>`.
+4. Ask yes/no in place → two buttons and `hidden`.
+5. Floating list of actions → `<div role="menu" hidden>`.
+6. Floating form or panel → `<div role="dialog" hidden>`.
+7. Question with confirm/cancel → `<div role="alertdialog" hidden>`.
+8. Short text hint → `title`; rich tooltip or preview → `popover`.
+9. App notice or native yes/no → `janus.notify` / `janus.confirm` (optional shortcut).
+10. Vault, frontmatter, metadata, state, events or config → `janus.*`.
+
+Do not use `data-janus-layer`, `janus.menu`, `janus.modal`, `janus.toast` or `role="listbox"`, and do not build a custom tooltip system: use `title` or one `popover`. The API is for data and platform access; it has no layout or chrome helpers. See `references/patterns.md` for copy-paste examples.
 
 ## Before writing code
 
@@ -32,21 +49,21 @@ Janus/widgets/<id>/
 
 - The id starts with a letter or digit, then letters, digits, `_` or `-`, up to 48 characters.
 - `index.html` holds the markup and optionally `<title>`, `<meta name="description">` and `<meta name="icon">` for the picker. Inline `<script>` and `<style>` content in `index.html` is ignored; use `script.js` and `style.css`.
-- `script.js` runs with `ui`, `root`, `host`, `document` and `window` in scope. `root` is the widget ShadowRoot.
-- Read author-controlled `key: value` lines through `ui.context.config`. Use `ui.block.setConfig` only when a small durable choice belongs in the block; this edits the note source and normally rebuilds the widget.
+- `script.js` runs with `janus`, `root`, `host`, `document` and `window` in scope. `root` is the widget ShadowRoot.
+- Read author-controlled `key: value` lines through `janus.context.config`. Use `janus.block.setConfig` only when a small durable choice belongs in the block; this edits the note source and normally rebuilds the widget.
 - Add `chrome: none` to the block config when the widget must start at the top edge without the Live Preview header.
 
 ### Inline block
 
 ````markdown
-```ui
+```janus
 @inline
 <div id="app"></div>
 <style>
 #app { padding: 12px; border: 1px solid var(--background-modifier-border); border-radius: 8px; }
 </style>
 <script>
-document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
+document.getElementById("app").textContent = `Today: ${janus.dates.today()}`;
 </script>
 ```
 ````
@@ -60,11 +77,12 @@ document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
 - Use Obsidian theme variables: `--background-primary`, `--background-secondary`, `--background-modifier-border`, `--text-normal`, `--text-muted`, `--text-accent`, `--interactive-accent`, `--text-on-accent`, `--color-green`, `--color-red`, `--color-orange`. Do not hard-code hex colours.
 - The widget lives in a Shadow DOM. `html`, `body` and `:host` work; `:root` does not. Do not use `position: fixed`.
 - Use only vault-local classic `.js` and `.css` files. Keep them in the widget's own `./assets/...` folder so the folder is portable. Inline blocks use a vault-relative path. Remote URLs and ES modules are rejected.
+- Build menus and panels as normal HTML and mark them `role="menu"` (list of actions), `role="dialog"` (form or panel) or `role="alertdialog"` (a question with confirm/cancel). Show and hide them with `hidden`. Janus moves them out of the widget while visible, closes them on an outside click, Escape and resize (a menu also on note scroll), and returns focus. Do not add a `min-height` workaround. Mark the outermost element only. For any other floating element use the browser's `popover`; Janus leaves it alone. Do not use `data-janus-layer`.
 - The widget API is version 1; use the exact methods in `references/api.md` and do not invent methods.
-- Use `ui.state` for temporary UI state that should survive a re-render. Store most durable runtime values in note properties; a small durable choice may live in block config when the widget explicitly updates it. Reserve `Janus/data/` for files the widget creates, such as exports.
-- Clear timers, listeners and request controllers with `ui.onUnload`.
-- Keep transient and frequently changing values in `ui.state`. Store durable runtime values in note properties, except for a small durable choice that is intentionally represented by a block key-value. Note edits may cause a normal rebuild; restore state when `script.js` runs again.
-- `ui.state` is scoped to the note path, block position and identity (widget id for named widgets; inline content for inline blocks). Config edits and note close/reopen keep it if those stay the same; changing block position or identity starts fresh state. Plugin reload clears it.
+- Use `janus.state` for temporary UI state that should survive a re-render. Store most durable runtime values in note properties; a small durable choice may live in block config when the widget explicitly updates it. Reserve `Janus/data/` for files the widget creates, such as exports.
+- Clear timers, listeners and request controllers with `janus.onUnload`.
+- Keep transient and frequently changing values in `janus.state`. Store durable runtime values in note properties, except for a small durable choice that is intentionally represented by a block key-value. Note edits may cause a normal rebuild; restore state when `script.js` runs again.
+- `janus.state` is scoped to the note path, block position and identity (widget id for named widgets; inline content for inline blocks). Config edits and note close/reopen keep it if those stay the same; changing block position or identity starts fresh state. Plugin reload clears it.
 - Widgets run with full Obsidian and Electron privileges. The Shadow DOM is not a security boundary. Only run code the user trusts.
 - Do not add a build step, framework, iframe, `postMessage` or remote dependency.
 
@@ -79,7 +97,7 @@ document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
 
 ## References
 
-- `references/api.md` — every `ui` namespace, method, option and return shape.
+- `references/api.md` — every `janus` namespace, method, option and return shape.
 - `references/lifecycle.md` — script parameters, scoped DOM, re-renders, state and cleanup.
 - `references/styling.md` — Shadow DOM, theme variables, layout and accessibility.
 - `references/security.md` — privileges, API guardrails and trust.

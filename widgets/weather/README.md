@@ -7,7 +7,7 @@ Live current conditions, an hourly chart and a multi-day strip. Data comes from 
 Copy this folder to `<vault>/<your Janus folder>/widgets/weather/`. Then use:
 
 ````markdown
-```ui
+```janus
 weather
 city: Gent
 latitude: 51.05

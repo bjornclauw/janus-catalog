@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const config = ui.context.config || {};
+  const config = janus.context.config || {};
 
   let values;
   let editing = false;
@@ -16,7 +16,7 @@
   }
 
   function load() {
-    const properties = ui.frontmatter.get();
+    const properties = janus.frontmatter.get();
     const prefix = text(config["property-prefix"], "janus_header");
     values = {
       number: text(properties[`${prefix}_number`], text(config.number)),
@@ -81,7 +81,7 @@
     setStatus("Saving…");
     try {
       const prefix = text(config["property-prefix"], "janus_header");
-      await ui.frontmatter.update(ui.context.sourcePath, {
+      await janus.frontmatter.update(janus.context.sourcePath, {
         [`${prefix}_number`]: number,
         [`${prefix}_title`]: title,
         [`${prefix}_subtitle`]: subtitle

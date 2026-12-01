@@ -1,10 +1,10 @@
 {
   "id": "weather",
   "version": "1.0.0",
-  "codeHash": "1f490c0f0c8fabbb203f3f074e85d72da236cc5b900d9d0c773ac0289758f0dc",
+  "codeHash": "4ef1d13b01ca45d7470040698185619cbf59a647d4d2562fa917db26ca817e96",
   "status": "reviewed",
   "reviewer": "Janus maintainers",
-  "reviewedAt": "2026-11-30",
+  "reviewedAt": "2026-12-01",
   "highSignals": 0,
   "notes": "Official sample; network hosts and capabilities reviewed."
 }

@@ -165,7 +165,7 @@ const __config = ${JSON.stringify(config)};
 // The preview ignores config deletions. Without a re-render, deleting a key
 // mid-render makes widgets like weather skip their first load.
 const __today = () => new Date().toLocaleDateString("en-CA");
-const ui = {
+const janus = {
   context: { widget: ${JSON.stringify(id)}, sourcePath: "Preview.md", config: __config },
   block: { setConfig: async patch => {
     let changed = false;
@@ -222,7 +222,7 @@ function buildHtml(theme) {
 <body class="theme-${theme}">
   <div id="shot"><div id="widget">${parts.markup}</div></div>
   <script>${mock}</script>
-  <script>new Function("ui", "root", "host", "document", "window", ${JSON.stringify(js)})(ui, document, document.body, document, window);</script>
+  <script>new Function("janus", "root", "host", "document", "window", ${JSON.stringify(js)})(janus, document, document.body, document, window);</script>
 </body>
 </html>`;
 }

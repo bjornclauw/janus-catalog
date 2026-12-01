@@ -70,8 +70,8 @@
         },
         {
           "path": "widgets/section-header/script.js",
-          "sha256": "ec650ad2eec661b7ea7c83086d5a91f2b8b9389fbb38b18c541caccdbb33236f",
-          "size": 3076
+          "sha256": "263791e2238224259034615214fa74e35661bf3a10a87e519fec4d52f640e9f9",
+          "size": 3088
         }
       ],
       "readme": "widgets/section-header/README.md",
@@ -123,10 +123,10 @@
       "review": {
         "id": "section-header",
         "version": "1.0.0",
-        "codeHash": "3462c76c1575f4dfbcd2d7659825d442f3c69b25028410392bad1ba44a1030a9",
+        "codeHash": "9a0a70fdf261ae71cb37d37c633170ae37fa4985782c693e2211e8ac64ff5ff1",
         "status": "reviewed",
         "reviewer": "Janus maintainers",
-        "reviewedAt": "2026-11-30",
+        "reviewedAt": "2026-12-01",
         "highSignals": 0,
         "notes": "Official sample; frontmatter writes reviewed."
       },
@@ -155,7 +155,7 @@
       "files": [
         {
           "path": "widgets/weather/index.html",
-          "sha256": "23a2d65698c4837d0ebb2a81e832f8347a34558f7583034bdef693fb795cf524",
+          "sha256": "f6521ebfc8c01b6ab65253f2497c27c8820289336c9fc71c7a0672b235f238e7",
           "size": 5627
         },
         {
@@ -165,8 +165,8 @@
         },
         {
           "path": "widgets/weather/script.js",
-          "sha256": "650dffbcb0ff9bb4d2c78924cd62a302cd6fb14e818b756df19dcdaa7d5bb3ee",
-          "size": 39243
+          "sha256": "5f37501c5685a316eef2dd86b05cc0e5d0571ab37c9b1a16190c692a899f9cf8",
+          "size": 39288
         },
         {
           "path": "widgets/weather/assets/weather-icons.js",
@@ -246,10 +246,10 @@
       "review": {
         "id": "weather",
         "version": "1.0.0",
-        "codeHash": "1f490c0f0c8fabbb203f3f074e85d72da236cc5b900d9d0c773ac0289758f0dc",
+        "codeHash": "4ef1d13b01ca45d7470040698185619cbf59a647d4d2562fa917db26ca817e96",
         "status": "reviewed",
         "reviewer": "Janus maintainers",
-        "reviewedAt": "2026-11-30",
+        "reviewedAt": "2026-12-01",
         "highSignals": 0,
         "notes": "Official sample; network hosts and capabilities reviewed."
       },

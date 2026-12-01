@@ -11,7 +11,7 @@ test("detects a mass delete inside a loop", () => {
   const { findings, detected } = scanScript(`
     async function run(paths) {
       for (const path of paths) {
-        await ui.vault.delete(path);
+        await janus.vault.delete(path);
       }
     }
   `, { file: "script.js" });
@@ -23,7 +23,7 @@ test("detects a mass delete inside a loop", () => {
 
 test("detects a move inside forEach", () => {
   const { findings, detected } = scanScript(`
-    items.forEach(item => ui.vault.move(item.path, item.next));
+    items.forEach(item => janus.vault.move(item.path, item.next));
   `, { file: "script.js" });
   assert.equal(codes(findings).includes("move-call"), true);
   assert.equal(detected.includes("vaultMove"), true);
@@ -76,7 +76,7 @@ test("reports a network call whose host is built at runtime", () => {
 
 test("does not treat widget state, browser storage, the cache or the DOM as vault deletes", () => {
   const { findings, detected } = scanScript(`
-    ui.state.delete("city");
+    janus.state.delete("city");
     localStorage.removeItem("city");
     caches.delete("weather");
     card.remove();
@@ -115,23 +115,23 @@ test("detects workers, notifications, clipboard and downloads", () => {
   assert.equal(codes(findings).includes("module-import"), false);
 });
 
-test("maps every ui namespace call to detected access", () => {
+test("maps every janus namespace call to detected access", () => {
   const { detected } = scanScript(`
-    ui.vault.getResourcePath("a.md");
-    ui.vault.process("a.md", text => text);
-    ui.metadata.backlinks("a.md");
-    ui.navigation.open("a.md");
-    ui.block.setConfig({ city: "Gent" });
-    ui.frontmatter.update("a.md", { status: "done" });
+    janus.vault.getResourcePath("a.md");
+    janus.vault.process("a.md", text => text);
+    janus.metadata.backlinks("a.md");
+    janus.navigation.open("a.md");
+    janus.block.setConfig({ city: "Gent" });
+    janus.frontmatter.update("a.md", { status: "done" });
   `, { file: "script.js" });
   for (const flag of ["vaultRead", "vaultWrite", "navigation", "blockConfig", "frontmatterWrite"]) {
     assert.equal(detected.includes(flag), true, flag);
   }
 });
 
-test("resolves aliases of ui and app", () => {
+test("resolves aliases of janus and app", () => {
   const { detected } = scanScript(`
-    const vault = ui.vault;
+    const vault = janus.vault;
     vault.delete("a.md");
     const noteVault = vault;
     noteVault.move("a.md", "b.md");
@@ -143,7 +143,7 @@ test("resolves aliases of ui and app", () => {
 test("flags runtime-chosen api members and eval indirections", () => {
   const { findings } = scanScript(`
     const method = pick();
-    ui.vault[method]("a.md");
+    janus.vault[method]("a.md");
     window.eval("alert(1)");
   `, { file: "script.js" });
   const found = codes(findings);
@@ -173,7 +173,7 @@ test("scanWidget merges detection across the widget files", () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "janus-scan-"));
   fs.writeFileSync(path.join(folder, "index.html"), '<img src="https://img.example/pixel.gif">');
   fs.writeFileSync(path.join(folder, "style.css"), "body{color:red}");
-  fs.writeFileSync(path.join(folder, "script.js"), "ui.vault.readJSON('a.json');");
+  fs.writeFileSync(path.join(folder, "script.js"), "janus.vault.readJSON('a.json');");
   const { findings, detected, hosts } = scanWidget(folder, { files: ["index.html", "style.css", "script.js"] });
   assert.equal(findings.length, 0);
   assert.equal(detected.includes("vaultRead"), true);

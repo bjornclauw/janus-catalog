@@ -13,6 +13,20 @@ The widget API is version 1. Use the methods in this guide; do not invent method
 
 Use normal web APIs. Do not use DataviewJS.
 
+## Choose the surface first
+
+- Content that stays in the note → HTML and CSS.
+- Show/hide in place → `hidden`.
+- Pick one value → native `<select>`.
+- Floating list of actions → `<div role="menu" hidden>`.
+- Floating form or panel → `<div role="dialog" hidden>`.
+- Question with confirm/cancel → `<div role="alertdialog" hidden>`.
+- Short text hint → `title`; rich tooltip or preview → `popover`.
+- App notice or native yes/no → `janus.notify` / `janus.confirm`.
+- Vault, state, events or config → `janus.*`.
+
+Janus moves `role="menu"`, `role="dialog"` and `role="alertdialog"` outside the widget while visible, closes them on outside click, Escape and resize (a menu also on note scroll), and returns focus. It leaves `popover` and native `<dialog>` alone. Do not use `data-janus-layer`; it does not exist.
+
 ## Output contract
 
 Produce exactly these files inside `Janus/widgets/<widget-id>/`:
@@ -45,17 +59,17 @@ Scripts run after the markup is mounted. `document.readyState` is `"complete"`, 
 
 ## Inline blocks
 
-When the user wants a one-off UI in a note, you may output a single `ui` code block instead of three widget files. It must start with `@inline` on the first line:
+When the user wants a one-off UI in a note, you may output a single `janus` code block instead of three widget files. It must start with `@inline` on the first line:
 
 ````markdown
-```ui
+```janus
 @inline
 <div id="app">Loading…</div>
 <style>
 #app { padding: 12px; }
 </style>
 <script>
-document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
+document.getElementById("app").textContent = `Today: ${janus.dates.today()}`;
 </script>
 ```
 ````
@@ -63,25 +77,25 @@ document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
 Rules:
 
 - `@inline` must be the first line. Without it, the block is treated as a widget name and shows an error; the plugin does not guess from the HTML.
-- Put one HTML document or fragment in the block, with embedded `<style>` and `<script>`. The plugin extracts them and runs the scripts with the same `ui`, `root`, `host`, `document` and `window` parameters.
-- Inline config is optional. Put `@config` on its own line after the code, then `key: value` lines. `ui.context.config` gets those values, and `ui.block.setConfig` can edit them. Without `@config`, an inline block has no config and `ui.block.setConfig` returns `CONFIG_UNSUPPORTED`.
+- Put one HTML document or fragment in the block, with embedded `<style>` and `<script>`. The plugin extracts them and runs the scripts with the same `janus`, `root`, `host`, `document` and `window` parameters.
+- Inline config is optional. Put `@config` on its own line after the code, then `key: value` lines. `janus.context.config` gets those values, and `janus.block.setConfig` can edit them. Without `@config`, an inline block has no config and `janus.block.setConfig` returns `CONFIG_UNSUPPORTED`.
 - The Live Preview header is automatic. Add `chrome: none` to the config when the design must start at the top edge; it has no effect on reading view or PDF, and `chrome` is a reserved key.
 - Wrap buttons, toolbars and other controls in `<div class="janus-no-print">`; Janus hides it in print and PDF export, while the rest of the content prints.
 - Set `min-height` only as an override for async or unusually tall widgets (`18rem`, `38rem`, `240px`). Janus measures the rendered widget and reuses that height for the loading skeleton while it reads files and local assets.
 - Vault-local classic assets are allowed. A named widget keeps them in its own folder: `<script src="./assets/library.js"></script>` and `<link rel="stylesheet" href="./assets/shared.css">`. Inline blocks use a vault-relative path to a file you chose, for example `Janus/widgets/my-widget/assets/library.js`. Do not use remote URLs or ES modules. `@config` values are data, not asset declarations.
-- If the code contains triple backticks, use four or more backticks around the `ui` block.
+- If the code contains triple backticks, use four or more backticks around the `janus` block.
 - Use a widget instead when the UI will be reused, needs configuration, or should appear in the picker.
-- If the UI displays frontmatter, subscribe to `ui.events.on("metadata", …)` and `ui.events.on("modify", …)` and re-render. A rendered block does not re-run when the Properties panel edits frontmatter.
+- If the UI displays frontmatter, subscribe to `janus.events.on("metadata", …)` and `janus.events.on("modify", …)` and re-render. A rendered block does not re-run when the Properties panel edits frontmatter.
 
 Local scripts and styles run in document order. Saving an inline block as a widget keeps its `<script src>` tags in `index.html` and copies `@config` lines into the replacement widget block.
 
 ## Capabilities and responsibilities
 
 - The widget runs in the Obsidian page with full plugin privileges. It can access `app`, `require`, the network and the filesystem.
-- Prefer the `ui` API for vault work. It validates paths and keeps code portable.
+- Prefer the `janus` API for vault work. It validates paths and keeps code portable.
 - Do not use `app`, `require`, `child_process` or raw filesystem access unless the user explicitly asks for it.
 - Mention any network or external-resource use clearly; offline widgets are faster and safer.
-- The `ui` API is a convenience layer, not a sandbox.
+- The `janus` API is a convenience layer, not a sandbox.
 
 ## Minimal skeleton
 
@@ -147,7 +161,7 @@ button:hover { border-color: var(--interactive-accent); color: var(--text-accent
 
   async function render() {
     try {
-      const notes = await ui.vault.listNotes("journal");
+      const notes = await janus.vault.listNotes("journal");
       const content = $("content");
       content.replaceChildren();
 
@@ -171,66 +185,66 @@ button:hover { border-color: var(--interactive-accent); color: var(--text-accent
 
 ```js
 // Context
-ui.context.widget        // string
-ui.context.sourcePath    // path of the note containing the widget
-ui.context.config        // object from "key: value" lines
+janus.context.widget        // string
+janus.context.sourcePath    // path of the note containing the widget
+janus.context.config        // object from "key: value" lines
 
 // Read
-await ui.vault.listNotes("journal", { recursive: true })
+await janus.vault.listNotes("journal", { recursive: true })
 // [{ path, name, frontmatter }]
-await ui.vault.listNotes("journal", { fields: ["date", "start", "stop"] })
-await ui.vault.listNotes("journal", {
+await janus.vault.listNotes("journal", { fields: ["date", "start", "stop"] })
+await janus.vault.listNotes("journal", {
   from: "2026-11-09",
   to: "2026-11-15"
 })
 // [{ path, name, date, frontmatter }]
-await ui.vault.listFiles("Janus/data")
+await janus.vault.listFiles("Janus/data")
 // [{ path, name, extension, size, mtime }]
-await ui.vault.read("journal/11-11-2026.md")
-await ui.vault.readMany(paths)        // max 200
-await ui.vault.readJSON("Janus/data/x.json")
-await ui.vault.stat(path)             // { exists, type, mtime, ... } or null
-await ui.vault.exists(path)
+await janus.vault.read("journal/11-11-2026.md")
+await janus.vault.readMany(paths)        // max 200
+await janus.vault.readJSON("Janus/data/x.json")
+await janus.vault.stat(path)             // { exists, type, mtime, ... } or null
+await janus.vault.exists(path)
 
 // Write
-await ui.vault.create(path, text)     // fails if it exists
-await ui.vault.write(path, text, { expectedMtime }) // create or overwrite
-await ui.vault.append(path, text)
-await ui.vault.prepend(path, text)
-await ui.vault.createFolder(path)
-await ui.vault.move(path, newPath)
-await ui.vault.delete(path)           // trash, may ask confirmation
-await ui.vault.writeJSON(path, value, { expectedMtime })
+await janus.vault.create(path, text)     // fails if it exists
+await janus.vault.write(path, text, { expectedMtime }) // create or overwrite
+await janus.vault.append(path, text)
+await janus.vault.prepend(path, text)
+await janus.vault.createFolder(path)
+await janus.vault.move(path, newPath)
+await janus.vault.delete(path)           // trash, may ask confirmation
+await janus.vault.writeJSON(path, value, { expectedMtime })
 
 // Frontmatter
-await ui.frontmatter.get(path?)                       // path defaults to sourcePath
-await ui.frontmatter.update(path?, patch)             // null deletes a key
+await janus.frontmatter.get(path?)                       // path defaults to sourcePath
+await janus.frontmatter.update(path?, patch)             // null deletes a key
 
 // Current widget block config
-await ui.block.setConfig({ title: "Root cause", number: 2 })
-await ui.block.setConfig({ subtitle: null })          // null removes the line
+await janus.block.setConfig({ title: "Root cause", number: 2 })
+await janus.block.setConfig({ subtitle: null })          // null removes the line
 
 // Navigation and dates
-await ui.navigation.open(path, { newPane: false })
-await ui.dates.today()                // "2026-11-11", local time
+await janus.navigation.open(path, { newPane: false })
+await janus.dates.today()                // "2026-11-11", local time
 
 // Events
-const off = ui.events.on("modify", payload => { /* payload.path */ });
+const off = janus.events.on("modify", payload => { /* payload.path */ });
 off();
 // names: modify, create, delete, rename, metadata
 
 // UI state (survives a re-render, in memory only)
-await ui.state.get("collapsed")       // value or null
-await ui.state.set("collapsed", true)
-await ui.state.delete("collapsed")
-await ui.state.clear()
+await janus.state.get("collapsed")       // value or null
+await janus.state.set("collapsed", true)
+await janus.state.delete("collapsed")
+await janus.state.clear()
 
 // Obsidian UI
-ui.notify("Saved")
-await ui.confirm("Delete this note?") // boolean
+janus.notify("Saved")
+await janus.confirm("Delete this note?") // boolean
 
 // Lifecycle
-ui.onUnload(() => clearInterval(timer))
+janus.onUnload(() => clearInterval(timer))
 ```
 
 ## Network, browser APIs and Obsidian internals
@@ -242,16 +256,16 @@ Widgets run directly in the Obsidian page, so these are available:
 - `app` for Obsidian internals such as `app.commands`, `app.workspace` and `app.vault`;
 - `require` on desktop.
 
-Prefer `ui` for vault work. Use `fetch` only when the dashboard needs live external data, cache responses with `localStorage`, and clean up timers/requests with `ui.onUnload`. The catalogue weather widget is a working example.
+Prefer `janus` for vault work. Use `fetch` only when the dashboard needs live external data, cache responses with `localStorage`, and clean up timers/requests with `janus.onUnload`. The catalogue weather widget is a working example.
 
 ## Common patterns
 
 ### Read many notes once
 
 ```js
-const notes = await ui.vault.listNotes("journal");
+const notes = await janus.vault.listNotes("journal");
 const wanted = notes.filter(note => note.frontmatter.date);
-const contents = await ui.vault.readMany(wanted.map(note => note.path));
+const contents = await janus.vault.readMany(wanted.map(note => note.path));
 ```
 
 Prefer `listNotes` + `readMany` over a loop of `read` calls.
@@ -259,7 +273,7 @@ Prefer `listNotes` + `readMany` over a loop of `read` calls.
 ### Read one week
 
 ```js
-const notes = await ui.vault.listNotes("journal", {
+const notes = await janus.vault.listNotes("journal", {
   from: "2026-11-09",
   to: "2026-11-15",
   fields: ["date", "start", "stop"]
@@ -273,7 +287,7 @@ The plugin filters by date, so this is much faster than listing everything and r
 
 ```js
 button.addEventListener("click", () => {
-  ui.navigation.open(note.path).catch(error => setMessage(error.message));
+  janus.navigation.open(note.path).catch(error => setMessage(error.message));
 });
 ```
 
@@ -283,17 +297,17 @@ button.addEventListener("click", () => {
 async function capture(text) {
   const value = text.trim();
   if (!value) return;
-  const day = await ui.dates.today();
-  await ui.vault.append("inbox.md", `- ${day} ${value}\n`);
-  await ui.notify("Added to inbox");
+  const day = await janus.dates.today();
+  await janus.vault.append("inbox.md", `- ${day} ${value}\n`);
+  await janus.notify("Added to inbox");
 }
 ```
 
 ### Safe JSON write
 
 ```js
-const info = await ui.vault.stat("Janus/data/settings.json");
-await ui.vault.writeJSON("Janus/data/settings.json", next, {
+const info = await janus.vault.stat("Janus/data/settings.json");
+await janus.vault.writeJSON("Janus/data/settings.json", next, {
   expectedMtime: info ? info.mtime : null
 });
 ```
@@ -310,7 +324,7 @@ function schedule() {
 }
 
 for (const name of ["modify", "create", "delete", "rename"]) {
-  ui.events.on(name, payload => {
+  janus.events.on(name, payload => {
     if ((payload.path || "").startsWith("journal/")) schedule();
   });
 }
@@ -321,21 +335,21 @@ Only subscribe to what you need. Never write to the same files inside the handle
 ### Keep a panel open across re-renders
 
 ```js
-const saved = await ui.state.get("collapsed");
+const saved = await janus.state.get("collapsed");
 let collapsed = typeof saved === "boolean" ? saved : false;
 
 function setCollapsed(value) {
   collapsed = value;
-  ui.state.set("collapsed", collapsed).catch(() => {});
+  janus.state.set("collapsed", collapsed).catch(() => {});
 }
 ```
 
 ### Confirm before deleting
 
 ```js
-const ok = await ui.confirm("Move this note to the trash?");
+const ok = await janus.confirm("Move this note to the trash?");
 if (!ok) return;
-await ui.vault.delete("journal/old.md");
+await janus.vault.delete("journal/old.md");
 ```
 
 ## Styling rules
@@ -359,19 +373,19 @@ Show the message to the user. For `CONFLICT`, reload the data before retrying.
 
 ## Important caveat
 
-Writing to the note that contains the widget re-renders the note; the widget is rebuilt and `script.js` runs again. Keep persistent data in notes or `Janus/data/*.json`, and keep UI state in `ui.state`. Do not rely on variables surviving a re-render.
+Writing to the note that contains the widget re-renders the note; the widget is rebuilt and `script.js` runs again. Keep persistent data in notes or `Janus/data/*.json`, and keep UI state in `janus.state`. Do not rely on variables surviving a re-render.
 
-Janus shows a static loading skeleton in the new block while it reads the widget files. It measures the rendered widget and reuses that height, so you normally do not need `min-height`; use it only as an override for async or unusually tall widgets. The remount does not preserve focus, scroll or in-flight requests. Use `ui.block.setConfig` sparingly for a small durable choice; keep transient UI state in `ui.state`.
+Janus shows a static loading skeleton in the new block while it reads the widget files. It measures the rendered widget and reuses that height, so you normally do not need `min-height`; use it only as an override for async or unusually tall widgets. The remount does not preserve focus, scroll or in-flight requests. Use `janus.block.setConfig` sparingly for a small durable choice; keep transient UI state in `janus.state`.
 
 ## Checklist before returning code
 
 1. Three files, correct folder name.
 2. `index.html` contains markup only, no `<script>` or `<style>` placeholders.
-3. `script.js` is an IIFE and uses `ui`, `root`, `document`, `host` correctly.
-4. All `ui.*` calls are awaited or have `.catch`.
+3. `script.js` is an IIFE and uses `janus`, `root`, `document`, `host` correctly.
+4. All `janus.*` calls are awaited or have `.catch`.
 5. No `app`, `require` or filesystem access unless the user explicitly asked.
 6. Note content goes through `textContent`, never `innerHTML`.
 7. Paths are vault-relative.
 8. Event handlers are debounced and do not write to the file they watch.
 9. Animations respect `prefers-reduced-motion`.
-10. Timers and network requests are cleaned up with `ui.onUnload`.
+10. Timers and network requests are cleaned up with `janus.onUnload`.

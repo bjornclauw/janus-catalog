@@ -11,8 +11,8 @@
     return Number.isFinite(number) ? number : fallback;
   };
 
-  const config = ui.context.config || {};
-  const properties = ui.frontmatter.get();
+  const config = janus.context.config || {};
+  const properties = janus.frontmatter.get();
   const configuredPrefix = String(config["property-prefix"] || "janus_weather");
   const PROPERTY_PREFIX = /^[a-zA-Z0-9_-]{1,48}$/.test(configuredPrefix)
     ? configuredPrefix
@@ -707,7 +707,7 @@
 
   async function saveLocation() {
     try {
-      return await ui.block.setConfig({
+      return await janus.block.setConfig({
         city: state.place,
         latitude: null,
         longitude: null,
@@ -744,7 +744,7 @@
 
     if (!legacyCity && !hasValue(config.city)) {
       try {
-        const saved = await ui.vault.readJSON(LEGACY_LOCATION_FILE);
+        const saved = await janus.vault.readJSON(LEGACY_LOCATION_FILE);
         if (saved && Number.isFinite(Number(saved.latitude)) && Number.isFinite(Number(saved.longitude))) {
           legacyCity = typeof saved.city === "string" ? saved.city.trim() : "";
           legacyLat = Number(saved.latitude);
@@ -763,7 +763,7 @@
       }
       const changed = await saveLocation();
       const oldProps = Object.keys(oldLocationProps).filter(key => properties[key] !== undefined);
-      if (oldProps.length) await ui.frontmatter.update(ui.context.sourcePath, oldLocationProps);
+      if (oldProps.length) await janus.frontmatter.update(janus.context.sourcePath, oldLocationProps);
       return changed || oldProps.length > 0;
     }
 
@@ -773,19 +773,19 @@
         state.lat = Number(config.latitude);
         state.lon = Number(config.longitude);
       }
-      const changed = await ui.block.setConfig(obsoleteConfig);
+      const changed = await janus.block.setConfig(obsoleteConfig);
       if (changed) return true;
     } else {
       const obsoleteKeys = Object.keys(obsoleteConfig).filter(key => config[key] !== undefined);
       if (obsoleteKeys.length) {
-        const changed = await ui.block.setConfig(Object.fromEntries(obsoleteKeys.map(key => [key, null])));
+        const changed = await janus.block.setConfig(Object.fromEntries(obsoleteKeys.map(key => [key, null])));
         if (changed) return true;
       }
     }
 
     const staleProps = Object.keys(oldLocationProps).filter(key => properties[key] !== undefined);
     if (staleProps.length) {
-      await ui.frontmatter.update(ui.context.sourcePath, oldLocationProps);
+      await janus.frontmatter.update(janus.context.sourcePath, oldLocationProps);
       return true;
     }
     return false;
@@ -817,8 +817,8 @@
   async function restoreUiPreferences() {
     try {
       const [metric, imperial] = await Promise.all([
-        ui.state.get("weather.metric"),
-        ui.state.get("weather.imperial")
+        janus.state.get("weather.metric"),
+        janus.state.get("weather.imperial")
       ]);
       if (METRIC_NAMES.includes(String(metric || ""))) state.metric = String(metric);
       if (typeof imperial === "boolean") state.imperial = imperial;
@@ -909,7 +909,7 @@
     if (state.imperial === imperial) return;
     state.imperial = imperial;
     renderAll();
-    void ui.state.set("weather.imperial", imperial).catch(error => {
+    void janus.state.set("weather.imperial", imperial).catch(error => {
       console.warn("Janus weather: could not save temporary unit preference.", error);
     });
   }
@@ -925,7 +925,7 @@
       tab.setAttribute("aria-selected", active ? "true" : "false");
     }
     renderChart();
-    void ui.state.set("weather.metric", metric).catch(error => {
+    void janus.state.set("weather.metric", metric).catch(error => {
       console.warn("Janus weather: could not save temporary chart preference.", error);
     });
   }
@@ -1090,7 +1090,7 @@
 
   const refresher = setInterval(() => void load(true), REFRESH_MIN * 60 * 1000);
 
-  ui.onUnload(() => {
+  janus.onUnload(() => {
     unloaded = true;
     clearInterval(ticker);
     clearInterval(refresher);

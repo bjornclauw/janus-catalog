@@ -2,7 +2,7 @@
 
 # Janus Catalogue
 
-[Browse the catalogue](https://bjornclauw.github.io/janus-catalog/) · Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
+[Browse the catalogue](https://bjornclauw.github.io/janus-catalog/) · Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `janus` blocks in notes.
 
 - Browse and search widgets on the static catalogue.
 - Copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.
@@ -43,7 +43,7 @@ npm run build     # validate + catalog + dist/
 npm run start     # serve dist/ on http://localhost:4173
 ```
 
-The screenshot command renders the widget in headless Chromium with a mock `ui` API and the `block.example` config. By default it writes `screenshot-light.png` and `screenshot-dark.png`; use `--theme light` or `--theme dark` for one. Run `npx playwright install chromium` once before using it. Use `--width 760` or `--wait 4000` when the default does not fit. A network widget needs the network; the result is a snapshot, so regenerate it after a visual change. The command runs the widget's JavaScript, so only use it on code you trust. The harness mounts the widget in the page body rather than a Shadow DOM, so a widget that depends on shadow-specific selectors may need a manual check.
+The screenshot command renders the widget in headless Chromium with a mock `janus` API and the `block.example` config. By default it writes `screenshot-light.png` and `screenshot-dark.png`; use `--theme light` or `--theme dark` for one. Run `npx playwright install chromium` once before using it. Use `--width 760` or `--wait 4000` when the default does not fit. A network widget needs the network; the result is a snapshot, so regenerate it after a visual change. The command runs the widget's JavaScript, so only use it on code you trust. The harness mounts the widget in the page body rather than a Shadow DOM, so a widget that depends on shadow-specific selectors may need a manual check.
 
 Validation writes `reports/validation.json` and `reports/validation.md`. The report counts errors, high signals, warnings and info per widget. High and warning findings are review signals, not proof of malicious code.
 
@@ -58,7 +58,7 @@ widgets/weather/  ->  <vault>/<your Janus folder>/widgets/weather/
 Then add the block from the widget's detail page, for example:
 
 ````markdown
-```ui
+```janus
 weather
 city: Gent
 latitude: 51.05
