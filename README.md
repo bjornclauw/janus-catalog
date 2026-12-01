@@ -2,7 +2,7 @@
 
 # Janus Catalogue
 
-Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
+[Browse the catalogue](https://bjornclauw.github.io/janus-catalog/) · Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
 
 - Browse and search widgets on the static catalogue.
 - Copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.

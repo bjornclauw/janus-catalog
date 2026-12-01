@@ -106,7 +106,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.0
 }
 .chip.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .count { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 1fr), 1fr)); gap: 16px; padding-bottom: 48px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding-bottom: 48px; }
 .card {
   text-align: left;
   border: 1px solid var(--line);
@@ -144,7 +144,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.0
 .error { color: #b3261e; }
 
 .detail {
-  width: min(720px, calc(100% - 32px));
+  width: min(900px, calc(100% - 32px));
   max-height: calc(100vh - 64px);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -158,6 +158,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.0
 .detail-head h2 { margin: 0 0 4px; }
 .close { float: right; border: 0; background: transparent; color: var(--muted); font-size: 1.8rem; line-height: 1; cursor: pointer; }
 .facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 14px; margin: 20px 0; font-size: .9rem; }
+.detail picture, .card picture { display: block; }
 .detail-shot {
   display: block;
   width: 100%;
@@ -166,6 +167,48 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.0
   border-radius: 10px;
   background: var(--panel-2);
 }
+.card-shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: left center;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.card-shot.is-wide { object-fit: contain; aspect-ratio: 4 / 1; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 2px; }
+.readme { font-size: .92rem; line-height: 1.55; }
+.readme h3, .readme h4, .readme h5, .readme h6 { margin: 18px 0 8px; }
+.readme p { margin: 0 0 10px; }
+.readme ul, .readme ol { margin: 0 0 10px; padding-left: 20px; }
+.readme li { margin: 2px 0; }
+.readme pre {
+  margin: 0 0 10px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: .82rem;
+}
+.readme code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.readme pre code { padding: 0; background: transparent; }
+.readme a { color: var(--accent); }
+.readme blockquote {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+.readme hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 .code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: .82rem; }

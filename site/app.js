@@ -46,8 +46,174 @@ const capabilityText = capabilities => {
   if (capabilities.credentials) parts.push("credential APIs");
   if (capabilities.workers) parts.push("background workers");
   if (capabilities.notifications) parts.push("system notifications");
-  if (capabilities.filesystem) parts.push("filesystem");
   return parts.length ? parts.join(" · ") : "no declared access";
+};
+
+const REPO_URL = "https://github.com/bjornclauw/janus-catalog";
+
+const shotPicture = (widget, className) => {
+  const shots = widget.screenshots;
+  if (!shots?.light && !shots?.dark) return null;
+  const picture = document.createElement("picture");
+  if (shots.dark) {
+    const source = document.createElement("source");
+    source.media = "(prefers-color-scheme: dark)";
+    source.srcset = shots.dark;
+    picture.append(source);
+  }
+  const image = document.createElement("img");
+  image.className = className;
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.addEventListener("load", () => {
+    // Very wide shots (a section header) should not be zoomed by cover.
+    if (image.naturalWidth > image.naturalHeight * 3) image.classList.add("is-wide");
+  });
+  image.src = shots.light || shots.dark;
+  image.alt = "";
+  picture.append(image);
+  return picture;
+};
+
+const safeUrl = value => {
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/^\.{0,2}\//.test(value) || value.startsWith("#")) return value;
+  return null;
+};
+
+const inlineMarkdown = value => {
+  const fragment = document.createDocumentFragment();
+  const pattern = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)]+\))/g;
+  let last = 0;
+  for (const match of value.matchAll(pattern)) {
+    if (match.index > last) fragment.append(document.createTextNode(value.slice(last, match.index)));
+    const token = match[0];
+    if (token.startsWith("`")) {
+      fragment.append(text("code", token.slice(1, -1)));
+    } else if (token.startsWith("**")) {
+      fragment.append(text("strong", token.slice(2, -2)));
+    } else {
+      const [, label, url] = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      const href = safeUrl(url);
+      if (href) {
+        const link = text("a", label);
+        link.href = href;
+        if (/^https?:/i.test(href)) {
+          link.target = "_blank";
+          link.rel = "noreferrer";
+        }
+        fragment.append(link);
+      } else {
+        fragment.append(document.createTextNode(label));
+      }
+    }
+    last = match.index + token.length;
+  }
+  if (last < value.length) fragment.append(document.createTextNode(value.slice(last)));
+  return fragment;
+};
+
+const renderMarkdown = source => {
+  const root = document.createElement("div");
+  root.className = "readme";
+  const lines = String(source).replace(/\r\n/g, "\n").split("\n");
+  let index = 0;
+  let list = null;
+  let ordered = false;
+  const flush = () => {
+    if (list) {
+      root.append(list);
+      list = null;
+    }
+  };
+
+  while (index < lines.length) {
+    const line = lines[index];
+    const fence = line.match(/^(`{3,}|~{3,})/);
+    if (fence) {
+      flush();
+      const marker = fence[1][0];
+      const size = fence[1].length;
+      const body = [];
+      index++;
+      while (index < lines.length) {
+        const close = lines[index].match(/^(`{3,}|~{3,})\s*$/);
+        if (close && close[1][0] === marker && close[1].length >= size) break;
+        body.push(lines[index]);
+        index++;
+      }
+      index++;
+      const pre = document.createElement("pre");
+      pre.append(text("code", body.join("\n")));
+      root.append(pre);
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,6})\s+(.*)$/);
+    if (heading) {
+      flush();
+      const level = Math.min(heading[1].length + 2, 6);
+      const element = document.createElement(`h${level}`);
+      element.append(inlineMarkdown(heading[2]));
+      root.append(element);
+      index++;
+      continue;
+    }
+
+    const item = line.match(/^\s*(?:[-*+]|\d+\.)\s+(.*)$/);
+    if (item) {
+      const isOrdered = /^\s*\d+\./.test(line);
+      if (!list || ordered !== isOrdered) {
+        flush();
+        list = document.createElement(isOrdered ? "ol" : "ul");
+        ordered = isOrdered;
+      }
+      const entry = document.createElement("li");
+      entry.append(inlineMarkdown(item[1]));
+      list.append(entry);
+      index++;
+      continue;
+    }
+
+    if (/^>\s?/.test(line)) {
+      flush();
+      const quote = document.createElement("blockquote");
+      quote.append(inlineMarkdown(line.replace(/^>\s?/, "")));
+      root.append(quote);
+      index++;
+      continue;
+    }
+
+    if (/^\s*(?:---+|\*\*\*+)\s*$/.test(line)) {
+      flush();
+      root.append(document.createElement("hr"));
+      index++;
+      continue;
+    }
+
+    if (!line.trim()) {
+      flush();
+      index++;
+      continue;
+    }
+
+    flush();
+    const paragraph = [];
+    while (index < lines.length && lines[index].trim()
+      && !/^#{1,6}\s+/.test(lines[index])
+      && !/^(`{3,}|~{3,})/.test(lines[index])
+      && !/^\s*(?:[-*+]|\d+\.)\s+/.test(lines[index])
+      && !/^>\s?/.test(lines[index])) {
+      paragraph.push(lines[index].trim());
+      index++;
+    }
+    const block = document.createElement("p");
+    block.append(inlineMarkdown(paragraph.join(" ")));
+    root.append(block);
+  }
+
+  flush();
+  return root;
 };
 
 const matches = widget => {
@@ -90,22 +256,8 @@ const openDetail = widget => {
   head.append(icon, heading);
   detailBody.append(head);
 
-  if (widget.screenshots?.light || widget.screenshots?.dark) {
-    const picture = document.createElement("picture");
-    if (widget.screenshots.dark) {
-      const source = document.createElement("source");
-      source.media = "(prefers-color-scheme: dark)";
-      source.srcset = widget.screenshots.dark;
-      picture.append(source);
-    }
-    const shot = document.createElement("img");
-    shot.className = "detail-shot";
-    shot.src = widget.screenshots.light || widget.screenshots.dark;
-    shot.alt = `${widget.title || widget.id} screenshot`;
-    shot.loading = "lazy";
-    picture.append(shot);
-    detailBody.append(picture);
-  }
+  const picture = shotPicture(widget, "detail-shot");
+  if (picture) detailBody.append(picture);
 
   const facts = document.createElement("dl");
   facts.className = "facts";
@@ -136,21 +288,42 @@ const openDetail = widget => {
   const warning = text("p", "This widget is code. It can read and write your vault or use the network according to its source. Review it first.", "warning-inline");
   detailBody.append(warning);
 
-  detailBody.append(text("h3", "Block"));
-  const block = text("pre", widget.block?.example || widget.id, "code");
-  detailBody.append(block);
-
-  detailBody.append(text("h3", "Install"));
-  const install = text("pre", `Copy ${widget.installPath}/ to <vault>/<your Janus folder>/widgets/${widget.id}/`, "code");
-  detailBody.append(install);
+  const actions = document.createElement("div");
+  actions.className = "actions";
   const copy = text("button", "Copy install path", "button");
   copy.type = "button";
+  copy.title = widget.installPath;
   copy.addEventListener("click", async () => {
-    await copyText(install.textContent);
+    await copyText(widget.installPath);
     copy.textContent = "Copied";
     setTimeout(() => { copy.textContent = "Copy install path"; }, 1200);
   });
-  detailBody.append(copy);
+  actions.append(copy);
+  const folder = text("a", "View folder on GitHub", "button secondary");
+  folder.href = `${REPO_URL}/tree/main/widgets/${widget.id}`;
+  folder.target = "_blank";
+  folder.rel = "noreferrer";
+  actions.append(folder);
+  detailBody.append(actions);
+
+  detailBody.append(text("h3", "README"));
+  const readmeBox = text("div", "Loading README…", "readme muted");
+  detailBody.append(readmeBox);
+  if (widget.readme) {
+    fetch(`./${widget.readme}`, { cache: "no-cache" })
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
+      .then(markdown => readmeBox.replaceWith(renderMarkdown(markdown)))
+      .catch(() => readmeBox.replaceWith(text("p", "README could not be loaded. Open the widget folder on GitHub instead.", "muted")));
+  } else {
+    readmeBox.textContent = "No README.";
+  }
+
+  detailBody.append(text("h3", "Block"));
+  const block = text("pre", widget.block?.example || widget.id, "code");
+  detailBody.append(block);
 
   const files = document.createElement("div");
   files.className = "files";
@@ -166,12 +339,6 @@ const openDetail = widget => {
   files.append(list);
   detailBody.append(files);
 
-  if (widget.readme) {
-    const readme = text("a", "Open README", "button secondary");
-    readme.href = `./${widget.readme}`;
-    detailBody.append(readme);
-  }
-
   dialog.showModal();
 };
 
@@ -180,6 +347,9 @@ const card = widget => {
   button.type = "button";
   button.className = "card";
   button.addEventListener("click", () => openDetail(widget));
+
+  const picture = shotPicture(widget, "card-shot");
+  if (picture) button.append(picture);
 
   const top = document.createElement("div");
   top.className = "card-top";
