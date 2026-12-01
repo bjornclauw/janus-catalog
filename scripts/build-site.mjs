@@ -19,7 +19,6 @@ for (const entry of fs.readdirSync(SITE, { withFileTypes: true })) {
 }
 
 fs.copyFileSync(path.join(ROOT, "catalog.json"), path.join(DIST, "catalog.json"));
-fs.cpSync(path.join(ROOT, "skills"), path.join(DIST, "skills"), { recursive: true });
 fs.cpSync(path.join(ROOT, "widgets"), path.join(DIST, "widgets"), { recursive: true });
 fs.cpSync(path.join(ROOT, "types"), path.join(DIST, "types"), { recursive: true });
 fs.writeFileSync(path.join(DIST, ".nojekyll"), "");

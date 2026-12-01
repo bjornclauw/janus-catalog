@@ -2,11 +2,10 @@
 
 # Janus Catalogue
 
-Widgets and agent skills for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
+Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
 
 - Browse and search widgets on the static catalogue.
 - Copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.
-- Install the skills as plain folders, or as an OpenCode HTTP catalog.
 - Submit a widget by pull request; a maintainer reviews every version.
 
 ## Repository layout
@@ -21,7 +20,7 @@ widgets/<id>/             self-contained widget folder
   script.js
   assets/                 optional local assets, referenced as ./assets/...
   README.md
-skills/                   agent skills and index.json
+skills/                   agent skills (kept out of the site)
 site/                     static catalogue site
   assets/                 logo and other site assets
 scripts/                  new, validate, scan, catalog, build, serve
@@ -71,15 +70,7 @@ A maintainer records the reviewed version and file hash in `reviews/<id>.json` w
 
 ## Install the skills
 
-OpenCode can use the HTTP catalog:
-
-```jsonc
-{
-  "skills": ["https://YOUR-SITE/janus-catalog/skills/"]
-}
-```
-
-For other agents, copy `skills/janus-quickstart` and/or `skills/janus-widgets` into the agent's skills directory.
+The `skills/` folder is for agents and is not published on the catalogue site. Copy `skills/janus-quickstart` and/or `skills/janus-widgets` into the agent's skills directory.
 
 ## Add a widget
 
