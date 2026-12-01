@@ -2,7 +2,7 @@
 
 This guide covers the HTML/CSS/JavaScript widgets loaded by the Janus plugin. The widget API is version **1**; the TypeScript definitions live in `types/janus-widgets.d.ts` in the repository.
 
-> New to Janus? Start with [start-here.md](start-here.md). This file is the full widget guide and API reference. For a standalone local-model prompt, see [llm-guide.md](llm-guide.md).
+> New to Janus? Start with [start-here.md](start-here.md). This file is the full widget guide and API reference.
 
 Widgets are rendered **directly** in the note, inside a Shadow DOM. That means:
 

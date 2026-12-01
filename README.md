@@ -23,7 +23,7 @@ widgets/<id>/             self-contained widget folder
   assets/                 optional local assets, referenced as ./assets/...
   README.md
 skills/                   agent skills (kept out of the site)
-docs/                     widget guide, start guide and local-model guide
+docs/                     widget and start guides
 site/                     static catalogue site
   assets/                 logo and other site assets
 scripts/                  new, validate, scan, catalog, build, serve
@@ -78,13 +78,12 @@ A maintainer records the reviewed version and file hash in `reviews/<id>.json` w
 
 - [Start here](docs/start-here.md)
 - [Widget API and guide](docs/widget-api.md)
-- [Guide for local models](docs/llm-guide.md)
 
 The catalogue site lists widgets only; these guides live in the repository.
 
 ## Install the skills
 
-The `skills/` folder is for agents and is not published on the catalogue site. Copy `skills/janus-quickstart` and/or `skills/janus-widgets` into the agent's skills directory.
+The `skills/` folder is for agents and is not published on the catalogue site. Copy `skills/janus-quickstart`, `skills/janus-widgets` and/or `skills/janus-local-models` into the agent's skills directory.
 
 ## Add a widget
 

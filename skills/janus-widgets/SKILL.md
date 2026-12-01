@@ -13,7 +13,7 @@ This skill contains the complete reference. For the short version — valid bloc
 
 1. Find the vault root: the folder that contains `.obsidian`.
 2. Confirm the Janus plugin is enabled. The skill cannot install the plugin.
-3. Read `references/overview.md` and `references/api.md`. Use the exact methods, options and error codes the reference documents; do not invent API.
+3. Read `references/api.md` and `references/lifecycle.md`. Use the exact methods, options and error codes the reference documents; do not invent API. Read `references/styling.md`, `references/patterns.md`, `references/errors.md` or `references/security.md` as needed.
 4. Find the configured Janus vault root. The default is `Janus`. Read **Settings → Janus → Vault folder** or `.obsidian/plugins/janus/data.json` when it differs. A named widget must live under `<root>/widgets/<id>/` in the vault to appear in the picker.
 5. Choose the shape:
    - One-off UI used in one note: an inline `@inline` block.
@@ -79,7 +79,6 @@ document.getElementById("app").textContent = `Today: ${ui.dates.today()}`;
 
 ## References
 
-- `references/overview.md` — block types, file layout, config, header, picker, assets and settings.
 - `references/api.md` — every `ui` namespace, method, option and return shape.
 - `references/lifecycle.md` — script parameters, scoped DOM, re-renders, state and cleanup.
 - `references/styling.md` — Shadow DOM, theme variables, layout and accessibility.

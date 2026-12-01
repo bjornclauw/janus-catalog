@@ -6,14 +6,18 @@
       "files": ["SKILL.md"]
     },
     {
-      "name": "janus-widgets",
+      "name": "janus-local-models",
       "version": "1",
+      "files": ["SKILL.md"]
+    },
+    {
+      "name": "janus-widgets",
+      "version": "2",
       "files": [
         "SKILL.md",
         "references/api.md",
         "references/errors.md",
         "references/lifecycle.md",
-        "references/overview.md",
         "references/patterns.md",
         "references/security.md",
         "references/styling.md",

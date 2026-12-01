@@ -132,7 +132,4 @@ If a widget should fill the top edge and hide the header, add `chrome: none` to 
 ## 10. Learn more
 
 - [widget-api.md](widget-api.md) - full widget guide, API reference, error codes and recipes.
-- [llm-guide.md](llm-guide.md) - a standalone guide for local models.
 - [Security](widget-api.md#security) - the trust model and its limits.
-
-For agents that support skills, copy `skills/janus-widgets` from this repository into your agent's skills folder. It contains the complete reference for building Janus widgets.
