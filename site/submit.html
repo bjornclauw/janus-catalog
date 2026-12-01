@@ -11,7 +11,7 @@
   <header class="shell header">
     <a class="brand" href="./index.html">
       <img class="brand-logo" src="./assets/logo-mark.png" alt="" width="48" height="64">
-      <span><strong>Janus Catalogue</strong><small>Widgets for Obsidian</small></span>
+      <span><strong>Janus Catalogue</strong><small>Widgets for Janus</small></span>
     </a>
     <nav class="nav">
       <a href="./index.html">Widgets</a>
@@ -21,7 +21,7 @@
   <main class="shell prose">
     <p class="eyebrow">Contribute</p>
     <h1>Submit a widget.</h1>
-    <p class="lede">The catalogue is a reviewed monorepo. Every widget is source code that runs with full Obsidian privileges, so submissions go through a pull request and a maintainer review.</p>
+    <p class="lede">The catalogue is one repository of reviewed widgets. Every widget is source code that runs with full Obsidian privileges, so submissions go through a pull request and a maintainer review.</p>
 
     <h2>1. Create the folder</h2>
     <pre class="code">npm run new -- --id my-widget --title "My widget"</pre>
@@ -40,7 +40,7 @@
     <h2>3. Validate</h2>
     <pre class="code">npm test
 npm run build</pre>
-    <p>Validation checks the manifest, files, id, syntax, asset paths, delete/mass-delete calls, moves, imports/require, network hosts, browser API use, HTML sinks and the generated <code>catalog.json</code>. Access is detected from the source; <code>capabilities</code> in <code>widget.json</code> is only for what the scan cannot see. A maintainer records the reviewed version in <code>reviews/&lt;id&gt;.json</code>; high signals must be explicitly acknowledged. Findings are review signals, not proof of malicious code.</p>
+    <p>Validation checks the manifest, files, id, syntax, asset paths, delete/mass-delete calls, moves, imports/require, network hosts, browser API use, HTML sinks and the generated <code>catalog.json</code>. A maintainer records the reviewed version in <code>reviews/&lt;id&gt;.json</code>; high signals must be explicitly acknowledged. Findings are review signals, not proof of malicious code.</p>
 
     <h2>4. Open a pull request</h2>
     <p>Sign off the Developer Certificate of Origin with <code>git commit -s</code>. A maintainer reviews the source, metadata, license and behavior before merging.</p>

@@ -46,7 +46,7 @@ const capabilityText = capabilities => {
   if (capabilities.credentials) parts.push("credential APIs");
   if (capabilities.workers) parts.push("background workers");
   if (capabilities.notifications) parts.push("system notifications");
-  return parts.length ? parts.join(" · ") : "no declared access";
+  return parts.length ? parts.join(" · ") : "none detected";
 };
 
 const REPO_URL = "https://github.com/bjornclauw/janus-catalog";
@@ -331,7 +331,7 @@ const openDetail = widget => {
   add("Category", widget.category);
   add("Access detected in source", capabilityText(widget.capabilities || {}));
   if (widget.declaredCapabilities?.length) {
-    add("Added by reviewer", widget.declaredCapabilities.join(", "));
+    add("Declared, not detected", widget.declaredCapabilities.join(", "));
   }
   add("Review", widget.review?.status === "reviewed"
     ? `reviewed ${widget.review.reviewedAt || ""} by ${widget.review.reviewer || "a maintainer"}`
@@ -345,7 +345,7 @@ const openDetail = widget => {
     detailBody.append(tags);
   }
 
-  const warning = text("p", "This widget is code. It can read and write your vault or use the network according to its source. Review it first.", "warning-inline");
+  const warning = text("p", "This widget is code: check the access list above and read the source before installing.", "warning-inline");
   detailBody.append(warning);
 
   const actions = document.createElement("div");
@@ -369,7 +369,7 @@ const openDetail = widget => {
   folder.rel = "noreferrer";
   actions.append(folder);
   detailBody.append(actions);
-  detailBody.append(text("p", "Extract the zip into <vault>/<your Janus folder>/widgets/ before adding the block.", "muted"));
+  detailBody.append(text("p", "Extract the zip into <vault>/<your Janus folder>/widgets/, then paste the block into a note.", "muted"));
 
   detailBody.append(text("h3", "README"));
   const readmeBox = text("div", "Loading README…", "readme muted");
