@@ -1,3 +1,5 @@
+<p align="center"><img src="site/assets/logo-mark.png" width="150" alt="Janus"></p>
+
 # Janus Catalogue
 
 Widgets and agent skills for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `ui` blocks in notes.
@@ -21,6 +23,7 @@ widgets/<id>/             self-contained widget folder
   README.md
 skills/                   agent skills and index.json
 site/                     static catalogue site
+  assets/                 logo and other site assets
 scripts/                  new, validate, scan, catalog, build, serve
 reports/                  generated validation report (ignored)
 types/                    widget API types
