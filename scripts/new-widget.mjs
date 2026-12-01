@@ -33,7 +33,7 @@ const manifest = {
   license: "MIT",
   version: "1.0.0",
   janusApi: "1",
-  category: "Other",
+  category: "Display",
   tags: [],
   official: false,
   files: ["index.html", "style.css", "script.js"],

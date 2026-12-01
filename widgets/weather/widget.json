@@ -7,7 +7,7 @@
   "license": "MIT",
   "version": "1.0.0",
   "janusApi": "1",
-  "category": "Weather",
+  "category": "Display",
   "tags": ["weather", "api", "chart"],
   "official": true,
   "files": [

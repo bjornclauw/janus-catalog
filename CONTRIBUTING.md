@@ -25,6 +25,35 @@ Then:
 7. Run `npm test` and `npm run build`.
 8. Open a pull request. Sign off the DCO with `git commit -s`.
 
+## Categories
+
+Every widget has exactly one `category` from this list. It describes the widget's job in the note, not its topic — put the topic in `tags` (`weather`, `habit`, `finance`).
+
+| Category | Use it for |
+| --- | --- |
+| `Plan` | Pending tasks, projects and upcoming time: todo, kanban, agenda, countdown, pomodoro. |
+| `Track` | Repeated entries with history or progress: habit tracker, water intake, budget, sleep log, activity graph. |
+| `Capture` | Information you submit into the vault: quick capture, scratchpad, frontmatter form, poll. |
+| `Learn` | Question, answer and score: flashcards, quiz, vocabulary practice. |
+| `Navigate` | Moving through the vault: search, backlinks, table of contents, breadcrumb, tag cloud, daily-note calendar. |
+| `Analyze` | Derived from data you have: vault statistics, word count, backlink count, calculator, converter, expense split. |
+| `Display` | Information or media as supplied: weather, clock, quote, ticker, gallery, embed, JSON or API viewer. |
+| `Layout` | Visual structure only: section header, columns, cards, divider. |
+| `Automate` | Acts on its own: archive on rename, update frontmatter on change, scheduled reminder, auto-index. |
+
+If a widget fits two, apply this order and stop at the first match:
+
+**Layout → Automate → Learn → Navigate → Track → Plan → Capture → Analyze → Display**
+
+- **Track vs Plan** — history of past entries is `Track`; pending items and future time are `Plan`.
+- **Capture vs Automate** — you submit it, `Capture`; it acts without you, `Automate`.
+- **Analyze vs Display** — derived from your vault or your input is `Analyze`; supplied or external information is `Display`, even when charted.
+- **Navigate vs Display** — the main click opens a vault note, `Navigate`; read-only content, including external links, is `Display`.
+- **Learn vs Track** — the drill interaction is the point, `Learn`; the recorded history is the point, `Track`.
+- **Layout** never reads, fetches or writes data.
+
+Do not invent a category or add "Other"; raise it in the pull request so the list is changed deliberately.
+
 ## Review
 
 A maintainer checks:

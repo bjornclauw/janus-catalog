@@ -41,7 +41,11 @@
     "license": { "type": "string", "minLength": 1, "description": "SPDX identifier." },
     "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
     "janusApi": { "type": "string", "pattern": "^[0-9]+$" },
-    "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "category": {
+      "type": "string",
+      "description": "The widget's one job in the note. See CONTRIBUTING.md for the category rules.",
+      "enum": ["Plan", "Track", "Capture", "Learn", "Navigate", "Analyze", "Display", "Layout", "Automate"]
+    },
     "tags": {
       "type": "array",
       "maxItems": 12,

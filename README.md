@@ -60,7 +60,11 @@ longitude: 3.72
 
 Widgets are code. They run with full Obsidian and Electron privileges. A catalogue listing means a maintainer reviewed that version; it is not a sandbox or a safety guarantee.
 
-The catalogue computes access from the source with a static scan: network hosts, vault read/write/delete/move, frontmatter writes, block config, note navigation, filesystem, shell, host access, storage, geolocation, clipboard, media, devices, external navigation, downloads, peer-to-peer, credentials, workers and notifications. Nothing is hand-filled; a widget only adds `capabilities` for what the scanner cannot see (for example a host assembled at runtime), and the build merges it in. A maintainer records the reviewed version and file hash in `reviews/<id>.json` with `npm run review`; CI fails when the review is missing, stale, or does not acknowledge the scanner's high signals.
+The catalogue computes access from the source with a static scan: network hosts, vault read/write/delete/move, frontmatter writes, block config, note navigation, filesystem, shell, host access, storage, geolocation, clipboard, media, devices, external navigation, downloads, peer-to-peer, credentials, workers and notifications. Nothing is hand-filled; a widget only adds `capabilities` for what the scanner cannot see (for example a host assembled at runtime), and the build merges it in.
+
+Every widget has one category from a fixed list (`Plan`, `Track`, `Capture`, `Learn`, `Navigate`, `Analyze`, `Display`, `Layout`, `Automate`) and uses tags for its topic. The rules are in [CONTRIBUTING.md](CONTRIBUTING.md#categories).
+
+A maintainer records the reviewed version and file hash in `reviews/<id>.json` with `npm run review`; CI fails when the review is missing, stale, or does not acknowledge the scanner's high signals.
 
 ## Install the skills
 

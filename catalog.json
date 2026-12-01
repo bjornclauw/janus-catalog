@@ -1,6 +1,44 @@
 {
   "$schema": "schema/catalog.schema.json",
   "schemaVersion": 1,
+  "categories": [
+    {
+      "name": "Plan",
+      "description": "Organises pending tasks and upcoming time."
+    },
+    {
+      "name": "Track",
+      "description": "Records repeated entries and shows history or progress."
+    },
+    {
+      "name": "Capture",
+      "description": "Puts information into the vault when you submit it."
+    },
+    {
+      "name": "Learn",
+      "description": "Drills you with questions, answers and scores."
+    },
+    {
+      "name": "Navigate",
+      "description": "Moves you through notes, headings and tags in the vault."
+    },
+    {
+      "name": "Analyze",
+      "description": "Derives a summary, chart or calculation from data you have."
+    },
+    {
+      "name": "Display",
+      "description": "Shows information or media as supplied."
+    },
+    {
+      "name": "Layout",
+      "description": "Arranges the note visually and adds no data."
+    },
+    {
+      "name": "Automate",
+      "description": "Reacts to vault events or schedules and acts on its own."
+    }
+  ],
   "widgets": [
     {
       "id": "section-header",
@@ -103,7 +141,7 @@
       "license": "MIT",
       "version": "1.0.0",
       "janusApi": "1",
-      "category": "Weather",
+      "category": "Display",
       "tags": [
         "weather",
         "api",

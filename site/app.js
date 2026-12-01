@@ -1,5 +1,6 @@
 const state = {
   widgets: [],
+  categories: [],
   query: "",
   category: "All"
 };
@@ -62,7 +63,10 @@ const matches = widget => {
 
 const renderCategories = () => {
   categories.replaceChildren();
-  const values = ["All", ...new Set(state.widgets.map(widget => widget.category).filter(Boolean))];
+  const used = new Set(state.widgets.map(widget => widget.category).filter(Boolean));
+  const ordered = state.categories.filter(name => used.has(name));
+  const rest = [...used].filter(name => !state.categories.includes(name));
+  const values = ["All", ...ordered, ...rest];
   for (const value of values) {
     const button = text("button", value, `chip${value === state.category ? " is-active" : ""}`);
     button.type = "button";
@@ -206,6 +210,7 @@ try {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const catalog = await response.json();
   state.widgets = catalog.widgets ?? [];
+  state.categories = (catalog.categories ?? []).map(category => category.name);
   renderCategories();
   render();
 } catch (cause) {

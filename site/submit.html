@@ -31,7 +31,8 @@
     <ul>
       <li>Use <code>./assets/...</code> for local scripts and styles. No remote URLs, ES modules or absolute vault paths.</li>
       <li>List every runtime file in <code>widget.json</code>.</li>
-      <li>Declare every network host, vault read/write and block-config write in <code>capabilities</code>.</li>
+      <li>Pick one category from the fixed list (Plan, Track, Capture, Learn, Navigate, Analyze, Display, Layout, Automate); put the topic in <code>tags</code>.</li>
+      <li>Access is detected from your code. Only add <code>capabilities</code> for what the scan cannot see, such as a host built at runtime.</li>
       <li>Use an SPDX license; the catalogue does not accept unlicensed code.</li>
     </ul>
 

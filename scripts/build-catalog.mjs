@@ -3,6 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { scanWidget, CAPABILITY_FLAGS, hostOf } from "./scan.mjs";
+import { CATEGORIES } from "./categories.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
@@ -59,6 +60,6 @@ for (const dir of fs.readdirSync(WIDGETS, { withFileTypes: true })) {
 
 widgets.sort((left, right) => left.title.localeCompare(right.title));
 
-const catalog = { "$schema": "schema/catalog.schema.json", schemaVersion: 1, widgets };
+const catalog = { "$schema": "schema/catalog.schema.json", schemaVersion: 1, categories: CATEGORIES, widgets };
 fs.writeFileSync(OUTPUT, `${JSON.stringify(catalog, null, 2)}\n`);
 console.log(`Wrote catalog.json with ${widgets.length} widget${widgets.length === 1 ? "" : "s"}.`);

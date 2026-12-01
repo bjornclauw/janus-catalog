@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scanWidget, CAPABILITY_FLAGS, hostOf } from "./scan.mjs";
 import { widgetHash } from "./review-hash.mjs";
+import { CATEGORY_NAMES } from "./categories.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
@@ -104,6 +105,9 @@ for (const dir of dirs) {
 
   for (const field of ["title", "description", "license", "category"]) {
     if (typeof manifest[field] !== "string" || !manifest[field].trim()) fail(manifestFile, `${field} is required`);
+  }
+  if (!CATEGORY_NAMES.includes(manifest.category)) {
+    fail(manifestFile, `category must be one of: ${CATEGORY_NAMES.join(", ")}`);
   }
   if (!SEMVER_RE.test(manifest.version ?? "")) fail(manifestFile, "version must be semver");
   if (manifest.janusApi !== "1") fail(manifestFile, "janusApi must be \"1\"");
