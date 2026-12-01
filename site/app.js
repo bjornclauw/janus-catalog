@@ -326,10 +326,6 @@ const openDetail = widget => {
     readmeBox.textContent = "No README.";
   }
 
-  detailBody.append(text("h3", "Block"));
-  const block = text("pre", blockText, "code");
-  detailBody.append(block);
-
   const files = document.createElement("div");
   files.className = "files";
   files.append(text("h3", "Files"));

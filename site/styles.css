@@ -144,7 +144,7 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.0
 .error { color: #b3261e; }
 
 .detail {
-  width: min(900px, calc(100% - 32px));
+  width: min(1080px, calc(100% - 32px));
   max-height: calc(100vh - 64px);
   border: 1px solid var(--line);
   border-radius: 18px;
