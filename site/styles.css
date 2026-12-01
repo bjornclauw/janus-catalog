@@ -158,6 +158,14 @@ h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.0
 .detail-head h2 { margin: 0 0 4px; }
 .close { float: right; border: 0; background: transparent; color: var(--muted); font-size: 1.8rem; line-height: 1; cursor: pointer; }
 .facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 14px; margin: 20px 0; font-size: .9rem; }
+.detail-shot {
+  display: block;
+  width: 100%;
+  margin: 18px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 .code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: .82rem; }

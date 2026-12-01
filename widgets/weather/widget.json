@@ -26,5 +26,9 @@
       { "key": "units", "type": "string", "enum": ["metric", "imperial"], "default": "metric" },
       { "key": "chart", "type": "string", "enum": ["temp", "rain", "wind"], "default": "temp" }
     ]
+  },
+  "screenshots": {
+    "light": "screenshot-light.png",
+    "dark": "screenshot-dark.png"
   }
 }

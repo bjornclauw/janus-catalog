@@ -90,6 +90,23 @@ const openDetail = widget => {
   head.append(icon, heading);
   detailBody.append(head);
 
+  if (widget.screenshots?.light || widget.screenshots?.dark) {
+    const picture = document.createElement("picture");
+    if (widget.screenshots.dark) {
+      const source = document.createElement("source");
+      source.media = "(prefers-color-scheme: dark)";
+      source.srcset = widget.screenshots.dark;
+      picture.append(source);
+    }
+    const shot = document.createElement("img");
+    shot.className = "detail-shot";
+    shot.src = widget.screenshots.light || widget.screenshots.dark;
+    shot.alt = `${widget.title || widget.id} screenshot`;
+    shot.loading = "lazy";
+    picture.append(shot);
+    detailBody.append(picture);
+  }
+
   const facts = document.createElement("dl");
   facts.className = "facts";
   const add = (label, value) => {

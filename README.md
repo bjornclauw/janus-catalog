@@ -18,6 +18,8 @@ widgets/<id>/             self-contained widget folder
   index.html
   style.css
   script.js
+  screenshot-light.png    generated preview, light
+  screenshot-dark.png     generated preview, dark
   assets/                 optional local assets, referenced as ./assets/...
   README.md
 skills/                   agent skills (kept out of the site)
@@ -35,9 +37,12 @@ Requires Node 20+.
 ```bash
 npm test          # static signal tests + validate every widget
 npm run catalog   # regenerate catalog.json
+npm run screenshot -- --id weather   # render light and dark screenshots
 npm run build     # validate + catalog + dist/
 npm run start     # serve dist/ on http://localhost:4173
 ```
+
+The screenshot command renders the widget in headless Chromium with a mock `ui` API and the `block.example` config. By default it writes `screenshot-light.png` and `screenshot-dark.png`; use `--theme light` or `--theme dark` for one. Run `npx playwright install chromium` once before using it. Use `--width 760` or `--wait 4000` when the default does not fit. A network widget needs the network; the result is a snapshot, so regenerate it after a visual change. The command runs the widget's JavaScript, so only use it on code you trust. The harness mounts the widget in the page body rather than a Shadow DOM, so a widget that depends on shadow-specific selectors may need a manual check.
 
 Validation writes `reports/validation.json` and `reports/validation.md`. The report counts errors, high signals, warnings and info per widget. High and warning findings are review signals, not proof of malicious code.
 

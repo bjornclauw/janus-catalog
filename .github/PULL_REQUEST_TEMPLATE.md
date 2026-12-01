@@ -10,6 +10,7 @@
 - [ ] License is an SPDX identifier and I have the right to submit the code.
 - [ ] README explains config, network access and setup.
 - [ ] `npm test` and `npm run build` pass.
+- [ ] Screenshots generated with `npm run screenshot` (light and dark) and committed.
 - [ ] `git commit -s` DCO sign-off is present.
 
 ## Review notes

@@ -45,7 +45,9 @@ for (const dir of fs.readdirSync(WIDGETS, { withFileTypes: true })) {
   const declaredExtras = CAPABILITY_FLAGS.filter(flag => flag !== "network"
     && declared[flag] === true && !scanned.detected.includes(flag));
 
-  const { capabilities: _declared, ...rest } = metadata;
+  const { capabilities: _declared, screenshots: localScreenshots, ...rest } = metadata;
+  const screenshots = Object.fromEntries(Object.entries(localScreenshots ?? {})
+    .map(([theme, file]) => [theme, `widgets/${manifest.id}/${file}`]));
   widgets.push({
     ...rest,
     capabilities,
@@ -54,7 +56,7 @@ for (const dir of fs.readdirSync(WIDGETS, { withFileTypes: true })) {
     files,
     ...(review ? { review } : {}),
     ...(manifest.readme ? { readme: `widgets/${manifest.id}/${manifest.readme}` } : {}),
-    ...(manifest.screenshot ? { screenshot: `widgets/${manifest.id}/${manifest.screenshot}` } : {})
+    ...(Object.keys(screenshots).length ? { screenshots } : {})
   });
 }
 

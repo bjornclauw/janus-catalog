@@ -60,7 +60,15 @@
       "items": { "type": "string" }
     },
     "readme": { "type": "string" },
-    "screenshot": { "type": "string" },
+    "screenshots": {
+      "type": "object",
+      "description": "Screenshots inside the widget folder, generated with npm run screenshot.",
+      "additionalProperties": false,
+      "properties": {
+        "light": { "type": "string" },
+        "dark": { "type": "string" }
+      }
+    },
     "source": { "type": "string", "format": "uri" },
     "block": {
       "type": "object",

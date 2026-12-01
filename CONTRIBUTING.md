@@ -23,7 +23,8 @@ Then:
 5. Capabilities are computed from your code — there is nothing to declare. Only if the widget reaches something the scanner cannot see (for example a host assembled at runtime) add it to `capabilities` in `widget.json`; the build merges it into the detected list.
 6. Write `README.md`: what it does, config, network hosts, setup, and any risk.
 7. Run `npm test` and `npm run build`.
-8. Open a pull request. Sign off the DCO with `git commit -s`.
+8. Generate the screenshots: `npm run screenshot -- --id my-widget` writes `screenshot-light.png` and `screenshot-dark.png`; commit both. The command sets `screenshots` in `widget.json`.
+9. Open a pull request. Sign off the DCO with `git commit -s`.
 
 ## Categories
 

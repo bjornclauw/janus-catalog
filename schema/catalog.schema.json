@@ -37,7 +37,14 @@
           "official": { "type": "boolean" },
           "deprecated": { "type": "boolean" },
           "readme": { "type": "string" },
-          "screenshot": { "type": "string" },
+          "screenshots": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "light": { "type": "string" },
+              "dark": { "type": "string" }
+            }
+          },
           "source": { "type": "string" },
           "block": { "type": "object" },
           "capabilities": { "type": "object" },

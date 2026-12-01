@@ -23,5 +23,9 @@
       { "key": "title", "type": "string", "description": "Section title." },
       { "key": "subtitle", "type": "string", "description": "Optional subtitle." }
     ]
+  },
+  "screenshots": {
+    "light": "screenshot-light.png",
+    "dark": "screenshot-dark.png"
   }
 }

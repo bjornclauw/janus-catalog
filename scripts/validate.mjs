@@ -136,17 +136,27 @@ for (const dir of dirs) {
   if (!safeRelative(readme) || !fs.existsSync(path.join(folder, ...readme.split("/")))) {
     fail(folder, "README.md is missing");
   }
-  if (manifest.screenshot) {
-    if (!safeRelative(manifest.screenshot) || !fs.existsSync(path.join(folder, ...manifest.screenshot.split("/")))) {
-      fail(folder, `screenshot not found: ${manifest.screenshot}`);
+  const screenshots = manifest.screenshots;
+  if (screenshots !== undefined) {
+    if (!screenshots || typeof screenshots !== "object" || Array.isArray(screenshots)) {
+      fail(manifestFile, "screenshots must be an object with light and/or dark files");
+    } else {
+      for (const [theme, file] of Object.entries(screenshots)) {
+        if (!["light", "dark"].includes(theme)) {
+          fail(manifestFile, `unknown screenshot theme: ${theme}`);
+        } else if (!safeRelative(file) || !fs.existsSync(path.join(folder, ...file.split("/")))) {
+          fail(folder, `screenshot not found: ${file}`);
+        }
+      }
     }
   }
+  const shotFiles = Object.values(manifest.screenshots ?? {});
 
   const actualRuntime = walk(folder)
     .map(file => path.relative(folder, file).split(path.sep).join("/"))
     .filter(file => !METADATA_FILES.has(file))
-    .filter(file => file !== readme && file !== manifest.screenshot)
-    .filter(file => !/^screenshot\.(?:png|jpe?g|webp|gif|svg)$/i.test(file));
+    .filter(file => file !== readme && !shotFiles.includes(file))
+    .filter(file => !/^screenshot(?:-(?:light|dark))?\.(?:png|jpe?g|webp|gif|svg)$/i.test(file));
   for (const file of actualRuntime) {
     if (!files.includes(file)) fail(manifestFile, `runtime file is not listed: ${file}`);
   }
