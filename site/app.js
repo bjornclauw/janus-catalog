@@ -98,17 +98,37 @@ const shotViewer = widget => {
     }
   };
 
-  const previous = text("button", "‹", "shot-nav prev");
+  const chevron = direction => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", direction < 0 ? "M15 18l-6-6 6-6" : "M9 6l6 6-6 6");
+    svg.append(path);
+    return svg;
+  };
+
+  const previous = text("button", "", "shot-nav prev");
   previous.type = "button";
+  previous.append(chevron(-1));
   previous.addEventListener("click", () => show(-1));
-  const next = text("button", "›", "shot-nav next");
+  const next = text("button", "", "shot-nav next");
   next.type = "button";
+  next.append(chevron(1));
   next.addEventListener("click", () => show(1));
 
   image.src = shots[themes[index]];
   image.alt = `${widget.title || widget.id} ${themes[index]} screenshot`;
   viewer.append(image);
   if (themes.length > 1) {
+    viewer.classList.add("has-nav");
     viewer.append(previous, next);
     show(0);
   }
