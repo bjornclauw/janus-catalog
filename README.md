@@ -48,7 +48,7 @@ Validation writes `reports/validation.json` and `reports/validation.md`. The rep
 
 ## Install a widget
 
-The Janus root is configurable (default `Janus`; legacy vaults may use `_UI`). Copy the whole widget folder:
+The Janus root is configurable (default `Janus`; legacy vaults may use `_UI`). Download the widget's zip from the catalogue and extract it into `<vault>/<your Janus folder>/widgets/`, or copy the whole folder:
 
 ```text
 widgets/weather/  ->  <vault>/<your Janus folder>/widgets/weather/

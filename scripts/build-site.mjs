@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { zipSync } from "fflate";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -22,6 +23,31 @@ for (const entry of fs.readdirSync(SITE, { withFileTypes: true })) {
 fs.copyFileSync(path.join(ROOT, "catalog.json"), path.join(DIST, "catalog.json"));
 fs.cpSync(path.join(ROOT, "widgets"), path.join(DIST, "widgets"), { recursive: true });
 fs.cpSync(path.join(ROOT, "types"), path.join(DIST, "types"), { recursive: true });
+
+// One zip per widget so the install action does not depend on git or on a
+// vault path the site cannot know.
+const walk = dir => {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else out.push(full);
+  }
+  return out;
+};
+const widgetsDist = path.join(DIST, "widgets");
+for (const entry of fs.readdirSync(widgetsDist, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const id = entry.name;
+  const folder = path.join(widgetsDist, id);
+  const entries = {};
+  for (const file of walk(folder)) {
+    const relative = path.relative(folder, file).split(path.sep).join("/");
+    if (relative.startsWith(".") || /^screenshot-(?:light|dark)\.png$/.test(relative)) continue;
+    entries[`${id}/${relative}`] = fs.readFileSync(file);
+  }
+  fs.writeFileSync(path.join(widgetsDist, `${id}.zip`), zipSync(entries, { level: 6 }));
+}
 
 // GitHub Pages caches assets briefly; version them so a deploy is not masked
 // by a stale app.js or stylesheet in an open tab.

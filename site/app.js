@@ -290,13 +290,17 @@ const openDetail = widget => {
 
   const actions = document.createElement("div");
   actions.className = "actions";
-  const copy = text("button", "Copy install path", "button");
+  const download = text("a", "Download .zip", "button");
+  download.href = `./widgets/${widget.id}.zip`;
+  download.download = `${widget.id}.zip`;
+  actions.append(download);
+  const copy = text("button", "Copy block", "button secondary");
   copy.type = "button";
-  copy.title = widget.installPath;
+  const blockText = `\`\`\`ui\n${widget.block?.example || widget.id}\n\`\`\``;
   copy.addEventListener("click", async () => {
-    await copyText(widget.installPath);
+    await copyText(blockText);
     copy.textContent = "Copied";
-    setTimeout(() => { copy.textContent = "Copy install path"; }, 1200);
+    setTimeout(() => { copy.textContent = "Copy block"; }, 1200);
   });
   actions.append(copy);
   const folder = text("a", "View folder on GitHub", "button secondary");
@@ -305,6 +309,7 @@ const openDetail = widget => {
   folder.rel = "noreferrer";
   actions.append(folder);
   detailBody.append(actions);
+  detailBody.append(text("p", "Extract the zip into <vault>/<your Janus folder>/widgets/ before adding the block.", "muted"));
 
   detailBody.append(text("h3", "README"));
   const readmeBox = text("div", "Loading README…", "readme muted");
@@ -322,7 +327,7 @@ const openDetail = widget => {
   }
 
   detailBody.append(text("h3", "Block"));
-  const block = text("pre", widget.block?.example || widget.id, "code");
+  const block = text("pre", blockText, "code");
   detailBody.append(block);
 
   const files = document.createElement("div");
