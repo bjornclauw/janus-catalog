@@ -82,13 +82,13 @@ compact: true
 - Keys use letters, digits, `_` and `-`. `true` and `false` are booleans, a bare number is a number, everything else is a string.
 - Read a key with `janus.context.config.theme`; a missing key is `undefined`, so provide a default in the widget.
 - Config values are single-line. Janus writes a string with newlines or surrounding whitespace as `@json "..."` and returns the decoded value; a hand-written value without the marker stays literal.
-- Treat block config as author-controlled setup. Edit it with **More actions → Edit config**; saving changes the note source and normally rebuilds the widget. A widget may explicitly update a small durable choice with `janus.block.setConfig`.
+- Treat block config as author-controlled setup. Edit it with **More actions → Edit config**; saving changes the note source and rebuilds the widget. A widget may explicitly update a small durable choice with `janus.block.setConfig`; that keeps the widget mounted and does not run `script.js` again.
 - Use `janus.state` for temporary UI state. Store durable runtime values in note properties unless a small, user-facing choice belongs in block config. Reserve `Janus/data/` for files the widget creates, such as exports.
 - `janus.state` survives re-renders and closing/reopening the note while Janus stays loaded, provided the note path, block position and identity stay the same. It clears on plugin reload; changing a named widget id or inline content starts a new state identity.
 - Janus measures the rendered widget and reuses that height for the loading shell; you normally do not need `min-height`. Without an explicit value, the skeleton uses a small `4rem` minimum. Use `min-height` only as an override for async or unusually tall widgets.
 - `chrome: none` is reserved: it hides the Live Preview header, nothing else.
 
-Janus shows a static loading skeleton while it reads widget files and local assets. It uses no animation or delay timer. It also measures the rendered widget and reuses that height for the next shell, so you normally do not need `min-height`; use `min-height` only as an override for async or unusually tall widgets. A normal remount runs `script.js` again; register cleanup with `janus.onUnload`, restore temporary UI state from `janus.state`, and read durable values from frontmatter or block config.
+Janus shows a static loading skeleton while it reads widget files and local assets. It uses no animation or delay timer. It also measures the rendered widget and reuses that height for the next shell, so you normally do not need `min-height`; use `min-height` only as an override for async or unusually tall widgets. A normal remount runs `script.js` again, except for a widget's own `janus.block.setConfig` write; register cleanup with `janus.onUnload`, restore temporary UI state from `janus.state`, and read durable values from frontmatter or block config.
 
 ## Styling
 

@@ -35,7 +35,7 @@ Check the path and extension:
 
 ## A widget calls `janus.block.setConfig`
 
-`janus.block.setConfig` is available for a small durable choice that belongs in the widget's key-value settings. Its write edits the note source and normally rebuilds the widget. Use `janus.state` for temporary choices and note properties for other durable runtime values; reserve `Janus/data/` for files the widget creates.
+`janus.block.setConfig` is available for a small durable choice that belongs in the widget's key-value settings. Its write edits the note source, but Janus keeps the widget mounted: `script.js` does not run again and `janus.context.config` is updated in place. Use `janus.state` for temporary choices and note properties for other durable runtime values; reserve `Janus/data/` for files the widget creates.
 
 ## Edit config is empty
 

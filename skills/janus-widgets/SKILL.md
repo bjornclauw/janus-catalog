@@ -50,7 +50,7 @@ Janus/widgets/<id>/
 - The id starts with a letter or digit, then letters, digits, `_` or `-`, up to 48 characters.
 - `index.html` holds the markup and optionally `<title>`, `<meta name="description">` and `<meta name="icon">` for the picker. Inline `<script>` and `<style>` content in `index.html` is ignored; use `script.js` and `style.css`.
 - `script.js` runs with `janus`, `root`, `host`, `document` and `window` in scope. `root` is the widget ShadowRoot.
-- Read author-controlled `key: value` lines through `janus.context.config`. Use `janus.block.setConfig` only when a small durable choice belongs in the block; this edits the note source and normally rebuilds the widget. Values are single-line; Janus writes multiline or whitespace-sensitive strings as `@json "..."` and returns the decoded value, so widgets just use normal strings.
+- Read author-controlled `key: value` lines through `janus.context.config`. Use `janus.block.setConfig` only when a small durable choice belongs in the block; this edits the note source without re-running the script: Janus keeps the widget mounted and updates `janus.context.config` in place. Values are single-line; Janus writes multiline or whitespace-sensitive strings as `@json "..."` and returns the decoded value, so widgets just use normal strings.
 - Add `chrome: none` to the block config when the widget must start at the top edge without the Live Preview header.
 
 ### Inline block
@@ -81,7 +81,7 @@ document.getElementById("app").textContent = `Today: ${janus.dates.today()}`;
 - The widget API is version 1; use the exact methods in `references/api.md` and do not invent methods.
 - Use `janus.state` for temporary UI state that should survive a re-render. Store most durable runtime values in note properties; a small durable choice may live in block config when the widget explicitly updates it. Reserve `Janus/data/` for files the widget creates, such as exports.
 - Clear timers, listeners and request controllers with `janus.onUnload`.
-- Keep transient and frequently changing values in `janus.state`. Store durable runtime values in note properties, except for a small durable choice that is intentionally represented by a block key-value. Note edits may cause a normal rebuild; restore state when `script.js` runs again.
+- Keep transient and frequently changing values in `janus.state`. Store durable runtime values in note properties, except for a small durable choice that is intentionally represented by a block key-value. Note edits may cause a normal rebuild; restore state when `script.js` runs again. A widget's own `janus.block.setConfig` write keeps the widget mounted.
 - `janus.state` is scoped to the note path, block position and identity (widget id for named widgets; inline content for inline blocks). Config edits and note close/reopen keep it if those stay the same; changing block position or identity starts fresh state. Plugin reload clears it.
 - Widgets run with full Obsidian and Electron privileges. The Shadow DOM is not a security boundary. Only run code the user trusts.
 - Do not add a build step, framework, iframe, `postMessage` or remote dependency.

@@ -373,9 +373,9 @@ Show the message to the user. For `CONFLICT`, reload the data before retrying.
 
 ## Important caveat
 
-Writing to the note that contains the widget re-renders the note; the widget is rebuilt and `script.js` runs again. Keep persistent data in notes or `Janus/data/*.json`, and keep UI state in `janus.state`. Do not rely on variables surviving a re-render.
+Writing to the note that contains the widget re-renders the note; the widget is rebuilt and `script.js` runs again. A widget's own `janus.block.setConfig` write is the exception: Janus keeps it mounted and updates `janus.context.config` in place. Keep persistent data in notes or `Janus/data/*.json`, and keep UI state in `janus.state`. Do not rely on variables surviving a remount.
 
-Janus shows a static loading skeleton in the new block while it reads the widget files. It measures the rendered widget and reuses that height, so you normally do not need `min-height`; use it only as an override for async or unusually tall widgets. The remount does not preserve focus, scroll or in-flight requests. Use `janus.block.setConfig` sparingly for a small durable choice; keep transient UI state in `janus.state`.
+Janus shows a static loading skeleton in the new block while it reads the widget files. It measures the rendered widget and reuses that height, so you normally do not need `min-height`; use it only as an override for async or unusually tall widgets. The remount does not preserve focus, scroll or in-flight requests; a widget's own `setConfig` write does not remount, so open menus and dialogs survive. Use `janus.block.setConfig` sparingly for a small durable choice; keep transient UI state in `janus.state`.
 
 ## Checklist before returning code
 

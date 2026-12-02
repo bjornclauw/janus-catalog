@@ -346,7 +346,7 @@ await janus.block.setConfig({ title: "Root cause", number: 2 });
 await janus.block.setConfig({ subtitle: null });             // null removes the line
 ```
 
-`setConfig(patch)` writes `key: value` lines into the current named widget's `janus` code block. It preserves the rest of the block and the note's line endings. Obsidian re-renders the block and `script.js` runs again; Janus shows its loading shell in the new block while the widget files load. Values may be text, numbers or booleans; `null` removes a key. Use it for a small durable choice the widget explicitly manages and keep transient UI state in `janus.state`.
+`setConfig(patch)` writes `key: value` lines into the current named widget's `janus` code block. It preserves the rest of the block and the note's line endings. Obsidian re-renders the block, but Janus moves the live widget into the new block, updates `janus.context.config` in place and does not run `script.js` again, so focus, open menus and dialogs and in-memory state survive. The widget still has to redraw what it changed. Values may be text, numbers or booleans; `null` removes a key. Use it for a small durable choice the widget explicitly manages and keep transient UI state in `janus.state`.
 
 This works for named widgets and for inline blocks that have an `@config` section. Inline blocks without `@config` have no config lines and return `CONFIG_UNSUPPORTED`. If the renderer cannot locate the block, it returns `BLOCK_NOT_FOUND`; if no block editor is available, `BLOCK_EDIT_UNAVAILABLE`.
 
@@ -532,7 +532,7 @@ Janus hides `.janus-no-print` in print and PDF export. Put buttons, toolbars and
 
 ## Important: writing to the containing note
 
-If a widget writes to the note it lives in, Obsidian re-renders the note. The widget is rebuilt and `script.js` runs again; Janus shows the loading shell in the new block while the files load. Keep transient UI state in `janus.state`, durable values in frontmatter or block config, and clean up with `janus.onUnload`. Avoid loops: do not write again on every `modify` event.
+If a widget writes to the note it lives in, Obsidian re-renders the note. A widget's own `janus.block.setConfig` write is the exception: Janus moves the live widget into the new block and `script.js` does not run again. Frontmatter and vault writes rebuild the widget and show the loading shell while the files load. Keep transient UI state in `janus.state`, durable values in frontmatter or block config, and clean up with `janus.onUnload`. Avoid loops: do not write again on every `modify` event.
 
 ## Security
 

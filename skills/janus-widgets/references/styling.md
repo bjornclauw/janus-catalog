@@ -34,7 +34,7 @@ Janus measures the rendered widget and reuses that height for the loading shell,
 - Add `min-height` to the block config only as an override for async or unusually tall widgets: `18rem`, `38rem`, `240px`.
 - Without an explicit `min-height`, the skeleton uses a `4rem` minimum and the measured height once the widget has rendered.
 - The skeleton has no animation or delay timer and is hidden in print and PDF export.
-- It does not preserve focus, scroll or in-flight requests. A normal remount runs `script.js` again; restore temporary state from `janus.state` and durable values from frontmatter or block config.
+- It does not preserve focus, scroll or in-flight requests across a remount, and a normal remount runs `script.js` again; restore temporary state from `janus.state` and durable values from frontmatter or block config. A widget's own `janus.block.setConfig` write does not remount it.
 
 ## Layout
 

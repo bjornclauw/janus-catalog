@@ -82,9 +82,9 @@ Values are single-line. A string with a newline, a tab, surrounding whitespace o
 await janus.block.setConfig({ city: "Gent, Belgium" });
 ```
 
-This edits the note source and follows Obsidian's normal re-render lifecycle, so `script.js` runs again. Use it for small durable choices that make sense as visible block settings; use note properties for other durable runtime values.
+This edits the note source. Janus keeps the widget mounted across that write, updates `janus.context.config` in place and does not run `script.js` again, so focus, open menus and dialogs, and in-memory state survive. Use it for small durable choices that make sense as visible block settings; use note properties for other durable runtime values.
 
-Use `janus.state` for temporary UI state and `janus.frontmatter.update` for most durable runtime values. Use `janus.block.setConfig` when a small durable choice should remain visible in the block. Either note write may trigger a normal rebuild; restore the UI from its saved value when the script runs again. Use `janus.vault.writeJSON` for files the widget creates, such as exports, not for runtime settings.
+Use `janus.state` for temporary UI state and `janus.frontmatter.update` for most durable runtime values. Use `janus.block.setConfig` when a small durable choice should remain visible in the block. Other note writes, such as `janus.frontmatter.update` and `janus.vault`, may trigger a normal rebuild; restore the UI from its saved value when the script runs again. Use `janus.vault.writeJSON` for files the widget creates, such as exports, not for runtime settings.
 
 ## `janus.navigation`
 

@@ -42,10 +42,17 @@ You do not need to define them yourself. An IIFE can use them directly:
 A widget is rebuilt when Obsidian re-renders the containing note. This happens when:
 
 - the note text is edited outside the widget;
+- the block config is edited with **More actions → Edit config**;
 - an inline block is replaced by **Save as widget**;
 - the note is reopened or the plugin reloads.
 
-The previous DOM and script are discarded on a rebuild. Janus uses Obsidian's normal Markdown child lifecycle; it does not move a mounted widget between render containers. Timers, listeners and requests must be cleaned up with `janus.onUnload`. Temporary UI state that should survive a re-render belongs in `janus.state`; closing and reopening a note keeps that state while Janus remains loaded, as long as the note path, block position and identity stay the same. A plugin reload clears it.
+The previous DOM and script are discarded on a rebuild. Janus uses Obsidian's normal Markdown child lifecycle for these edits. Timers, listeners and requests must be cleaned up with `janus.onUnload`. Temporary UI state that should survive a re-render belongs in `janus.state`; closing and reopening a note keeps that state while Janus remains loaded, as long as the note path, block position and identity stay the same. A plugin reload clears it.
+
+### A widget's own config write
+
+`janus.block.setConfig` is the exception. Janus records the block the write will produce and, when Obsidian re-renders it, moves the live widget into the new container. `script.js` does not run again, `janus.context.config` is updated in place, and focus, open menus and dialogs and in-memory state survive. The block does not collapse and no loading shell appears. The widget still has to update its own UI for the values it wrote.
+
+Only the widget's own write qualifies. Config-editor saves, source edits and writes from other code rebuild the widget as usual.
 
 ## Frontmatter changes
 
@@ -69,12 +76,12 @@ janus.onUnload(() => clearTimeout(refreshTimer));
 
 ## Writing to the containing note
 
-Writing to the note that contains the widget causes Obsidian to re-render the note. The widget is rebuilt and `script.js` runs again.
+Writing to the note that contains the widget causes Obsidian to re-render the note. The widget is rebuilt and `script.js` runs again, except for `janus.block.setConfig`, which keeps the widget mounted as described above.
 
 - Keep transient UI state in `janus.state`.
 - Do not write on every `modify` event; compare values or debounce first.
 - Do not write from an event caused by your own write without a guard.
-- Keep high-frequency/transient interaction state in `janus.state`. Most durable runtime values belong in note properties; a small durable choice may be stored in block config through `janus.block.setConfig`. These writes may trigger a normal re-render; restore the display from the saved source when the script runs again.
+- Keep high-frequency/transient interaction state in `janus.state`. Most durable runtime values belong in note properties; a small durable choice may be stored in block config through `janus.block.setConfig`. Other note writes may trigger a normal re-render; restore the display from the saved source when the script runs again.
 
 ## Cleanup
 
