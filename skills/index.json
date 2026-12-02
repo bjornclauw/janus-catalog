@@ -2,21 +2,21 @@
   "skills": [
     {
       "name": "janus-quickstart",
-      "version": "6",
+      "version": "7",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "janus-local-models",
-      "version": "5",
+      "version": "6",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "janus-widgets",
-      "version": "7",
+      "version": "8",
       "files": [
         "SKILL.md",
         "references/api.md",

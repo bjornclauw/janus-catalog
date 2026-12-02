@@ -59,6 +59,8 @@ subtitle: Why the line stopped
 
 The values `true`/`false` become booleans, numbers become numbers, the rest stays text. The configuration is available as `janus.context.config`. A `height` is not needed; the widget grows with the note.
 
+Config values are single-line. When `janus.block.setConfig` writes a string with a newline, a tab, surrounding whitespace or a leading `@json `, Janus stores it as `@json "..."` and `janus.context.config` returns the decoded string. A hand-written value without the marker stays literal, quotes included. You normally do not write the marker yourself; it exists so multiline values survive the one-line block format.
+
 ## Inline blocks
 
 Put `@inline` on the first line to render HTML, CSS and JavaScript directly from the note:
@@ -257,7 +259,7 @@ html, body {
 ## Script parameters
 
 ```js
-((ui, root, host, document, window) => {
+((janus, root, host, document, window) => {
   // root   = ShadowRoot of this widget
   // host   = element in the note
   // document/window = scoped proxies
@@ -443,7 +445,7 @@ Registers a callback that runs when the widget disappears from the note or is re
 
 ## Write policy (plugin settings)
 
-These settings restrict write actions **via the ui-API**. They are not a security boundary: widget code can bypass the API and use `app` directly.
+These settings restrict write actions **via the janus API**. They are not a security boundary: widget code can bypass the API and use `app` directly.
 
 - **Write folders** — empty means the whole vault, except hidden folders.
 - **Writable extensions** — default `md,txt,json,csv,tsv,yaml,yml`.

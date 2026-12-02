@@ -81,6 +81,7 @@ compact: true
 
 - Keys use letters, digits, `_` and `-`. `true` and `false` are booleans, a bare number is a number, everything else is a string.
 - Read a key with `janus.context.config.theme`; a missing key is `undefined`, so provide a default in the widget.
+- Config values are single-line. Janus writes a string with newlines or surrounding whitespace as `@json "..."` and returns the decoded value; a hand-written value without the marker stays literal.
 - Treat block config as author-controlled setup. Edit it with **More actions → Edit config**; saving changes the note source and normally rebuilds the widget. A widget may explicitly update a small durable choice with `janus.block.setConfig`.
 - Use `janus.state` for temporary UI state. Store durable runtime values in note properties unless a small, user-facing choice belongs in block config. Reserve `Janus/data/` for files the widget creates, such as exports.
 - `janus.state` survives re-renders and closing/reopening the note while Janus stays loaded, provided the note path, block position and identity stay the same. It clears on plugin reload; changing a named widget id or inline content starts a new state identity.

@@ -46,7 +46,7 @@ Add `<title>`, `<meta name="description">` and `<meta name="icon">` in the head.
 The plugin mounts the `<body>` markup into a Shadow DOM, injects `style.css`, and executes `script.js` with these parameters:
 
 ```js
-((ui, root, host, document, window) => {
+((janus, root, host, document, window) => {
   // root = ShadowRoot
   // host = element in the note
   // document/window = scoped proxies
@@ -78,7 +78,7 @@ Rules:
 
 - `@inline` must be the first line. Without it, the block is treated as a widget name and shows an error; the plugin does not guess from the HTML.
 - Put one HTML document or fragment in the block, with embedded `<style>` and `<script>`. The plugin extracts them and runs the scripts with the same `janus`, `root`, `host`, `document` and `window` parameters.
-- Inline config is optional. Put `@config` on its own line after the code, then `key: value` lines. `janus.context.config` gets those values, and `janus.block.setConfig` can edit them. Without `@config`, an inline block has no config and `janus.block.setConfig` returns `CONFIG_UNSUPPORTED`.
+- Inline config is optional. Put `@config` on its own line after the code, then `key: value` lines. `janus.context.config` gets those values, and `janus.block.setConfig` can edit them. Without `@config`, an inline block has no config and `janus.block.setConfig` returns `CONFIG_UNSUPPORTED`. Values are single-line; Janus encodes multiline or whitespace-sensitive strings as `@json "..."` and decodes them for the widget.
 - The Live Preview header is automatic. Add `chrome: none` to the config when the design must start at the top edge; it has no effect on reading view or PDF, and `chrome` is a reserved key.
 - Wrap buttons, toolbars and other controls in `<div class="janus-no-print">`; Janus hides it in print and PDF export, while the rest of the content prints.
 - Set `min-height` only as an override for async or unusually tall widgets (`18rem`, `38rem`, `240px`). Janus measures the rendered widget and reuses that height for the loading skeleton while it reads files and local assets.

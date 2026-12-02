@@ -50,7 +50,7 @@ Janus/widgets/<id>/
 - The id starts with a letter or digit, then letters, digits, `_` or `-`, up to 48 characters.
 - `index.html` holds the markup and optionally `<title>`, `<meta name="description">` and `<meta name="icon">` for the picker. Inline `<script>` and `<style>` content in `index.html` is ignored; use `script.js` and `style.css`.
 - `script.js` runs with `janus`, `root`, `host`, `document` and `window` in scope. `root` is the widget ShadowRoot.
-- Read author-controlled `key: value` lines through `janus.context.config`. Use `janus.block.setConfig` only when a small durable choice belongs in the block; this edits the note source and normally rebuilds the widget.
+- Read author-controlled `key: value` lines through `janus.context.config`. Use `janus.block.setConfig` only when a small durable choice belongs in the block; this edits the note source and normally rebuilds the widget. Values are single-line; Janus writes multiline or whitespace-sensitive strings as `@json "..."` and returns the decoded value, so widgets just use normal strings.
 - Add `chrome: none` to the block config when the widget must start at the top edge without the Live Preview header.
 
 ### Inline block

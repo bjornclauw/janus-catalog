@@ -76,6 +76,8 @@ await janus.frontmatter.update("journal/11-11-2026.md", {
 
 `janus.context.config` is a snapshot of the block's key-value lines. Edit them with **More actions → Edit config**. A widget can deliberately update its own block config with `janus.block.setConfig`:
 
+Values are single-line. A string with a newline, a tab, surrounding whitespace or a leading `@json ` is stored as `@json "..."` and decoded on read; unmarked values are literal. The config editor shows multiline values in a textarea.
+
 ```js
 await janus.block.setConfig({ city: "Gent, Belgium" });
 ```

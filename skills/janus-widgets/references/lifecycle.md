@@ -5,8 +5,8 @@
 The plugin calls `script.js` with five values in scope:
 
 ```js
-((ui, root, host, document, window) => {
-  // ui       = the widget API
+((janus, root, host, document, window) => {
+  // janus    = the widget API
   // root     = this widget's ShadowRoot
   // host     = the widget element in the note
   // document = scoped document
@@ -32,7 +32,7 @@ You do not need to define them yourself. An IIFE can use them directly:
 - `document.body` is the widget body.
 - `document.readyState` is `"complete"`.
 - `document.addEventListener("DOMContentLoaded", fn)` runs `fn` immediately.
-- `window.document` is the scoped document; `window.ui` is the API.
+- `window.document` is the scoped document; `window.janus` is the API.
 - `window.addEventListener` listeners are tracked and removed on unload.
 
 `root` is the ShadowRoot and the clearest place to query the widget. IDs are scoped per widget, so `#app` is safe.
