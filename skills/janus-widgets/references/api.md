@@ -34,6 +34,7 @@ Paths are vault-relative and use `/`. Paths with `..`, hidden folders (`.obsidia
 | `delete(path)` | `true`; moves to the trash. |
 | `writeJSON(path, value, options?)` | Like `write`, with `JSON.stringify(value, null, 2)`. |
 | `getResourcePath(path)` | Local `file://`-style URL for an image or attachment. |
+| `query(folder = "", options?)` | `{ rows, total }`: filter by `tag`, `where`, sort with `sortBy`/`order`, page with `limit`/`offset`, pick `fields`. Rows are `{ path, name, date?, ...fields }`. |
 | `process(path, callback)` | Read-modify-write; the callback returns the new text and the write policy is checked after it. |
 
 `options.recursive` defaults to `true`. With `false`, only direct children of the folder are returned.
@@ -70,7 +71,7 @@ await janus.frontmatter.update("journal/11-11-2026.md", {
 });
 ```
 
-`update` uses Obsidian's `processFrontMatter`, so YAML stays intact. Omitting the path targets the note containing the block.
+`update` uses Obsidian's `processFrontMatter`, so YAML stays intact. `get` keeps nested objects and lists. Omitting the path targets the note containing the block.
 
 ## Block config
 
@@ -130,6 +131,17 @@ janus.events.on("rename", payload => refresh(payload.path), { folder: "journal",
 ```
 
 `path` matches one note; `folder` matches its direct children, or all descendants unless `recursive: false`. Do not use both. The filter runs before your handler.
+
+## `janus.live`
+
+```js
+const handle = janus.live(async () => {
+  const { rows } = await janus.vault.query("Projects", { where: { status: "todo" } });
+  render(rows);
+}, { debounce: 250, filter: { folder: "Projects" } });
+```
+
+Runs the function now and again when notes change. Runs are debounced (0 to 5000 ms, default 250), never overlap, and stop when the widget unloads. `handle.refresh()` runs it now; `handle.stop()` ends it. Re-render from inside the function.
 
 ## `janus.metadata`
 

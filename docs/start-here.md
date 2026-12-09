@@ -12,7 +12,7 @@ You need:
 - The `Janus` folder at the root of your vault.
 - Obsidian 1.5 or newer.
 
-If the plugin is not installed, follow the installation steps in the Janus plugin repository. To try a widget, install one from the catalogue.
+If the plugin is not installed, follow the installation steps in the Janus plugin repository. To try a widget, install one from the catalogue: choose **Copy for Janus** on its page, run **Janus: install widget** in Obsidian and paste. Janus shows what it will write before you confirm.
 
 ## 2. Add your first widget
 
@@ -69,11 +69,10 @@ Some widgets write their own config. The catalogue weather widget saves its sele
 
 ## 5. Add an inline block
 
-For a one-off UI, put `@inline` on the first line and write the HTML, CSS and JavaScript directly in the note:
+For a one-off UI, write the HTML, CSS and JavaScript directly in the note. Start with an HTML tag:
 
 ````markdown
 ```janus
-@inline
 <div id="demo">Loading…</div>
 <style>
 #demo { padding: 12px; border: 1px solid var(--background-modifier-border); border-radius: 8px; }
@@ -122,7 +121,7 @@ If a widget should fill the top edge and hide the header, add `chrome: none` to 
 
 - **The widget is not found:** check the id and that `Janus/widgets/<id>/` contains `index.html`, `style.css` and `script.js`.
 - **The picker is empty:** check that `Janus/widgets/` has at least one valid widget folder.
-- **An inline block does not run:** check that `@inline` is the first line and that inline blocks are enabled in settings.
+- **An inline block does not run:** check that the first line is an HTML tag (or `@inline`) and that inline blocks and JavaScript are enabled in settings.
 - **A local file is blocked:** check the path, the file extension, the local-assets setting, and that the file is not remote or an ES module.
 - **Edit config is empty:** the block has no `key: value` lines. Add an optional field or use the widget's own controls.
 - **The header is missing:** it only exists in Live Preview. Check `chrome: none` in the config.

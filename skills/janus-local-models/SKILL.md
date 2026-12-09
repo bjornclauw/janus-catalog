@@ -59,11 +59,10 @@ Scripts run after the markup is mounted. `document.readyState` is `"complete"`, 
 
 ## Inline blocks
 
-When the user wants a one-off UI in a note, you may output a single `janus` code block instead of three widget files. It must start with `@inline` on the first line:
+When the user wants a one-off UI in a note, you may output a single `janus` code block instead of three widget files. It must start with an HTML tag:
 
 ````markdown
 ```janus
-@inline
 <div id="app">Loading…</div>
 <style>
 #app { padding: 12px; }
@@ -76,7 +75,7 @@ document.getElementById("app").textContent = `Today: ${janus.dates.today()}`;
 
 Rules:
 
-- `@inline` must be the first line. Without it, the block is treated as a widget name and shows an error; the plugin does not guess from the HTML.
+- The first line must be an HTML tag. A first line that is plain text is read as a widget name and shows an error. `@inline` as the first line is also accepted.
 - Put one HTML document or fragment in the block, with embedded `<style>` and `<script>`. The plugin extracts them and runs the scripts with the same `janus`, `root`, `host`, `document` and `window` parameters.
 - Inline config is optional. Put `@config` on its own line after the code, then `key: value` lines. `janus.context.config` gets those values, and `janus.block.setConfig` can edit them. Without `@config`, an inline block has no config and `janus.block.setConfig` returns `CONFIG_UNSUPPORTED`. Values are single-line; Janus encodes multiline or whitespace-sensitive strings as `@json "..."` and decodes them for the widget.
 - The Live Preview header is automatic. Add `chrome: none` to the config when the design must start at the top edge; it has no effect on reading view or PDF, and `chrome` is a reserved key.

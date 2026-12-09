@@ -61,13 +61,25 @@ The values `true`/`false` become booleans, numbers become numbers, the rest stay
 
 Config values are single-line. When `janus.block.setConfig` writes a string with a newline, a tab, surrounding whitespace or a leading `@json `, Janus stores it as `@json "..."` and `janus.context.config` returns the decoded string. A hand-written value without the marker stays literal, quotes included. You normally do not write the marker yourself; it exists so multiline values survive the one-line block format.
 
+## Block types
+
+Janus reads the first line of a block:
+
+| First line | Type |
+| --- | --- |
+| An HTML tag (`<div>`, `<style>`, ...) | Inline block |
+| An assignment (`root = ...`, `$x = ...`) | OpenUI block |
+| A widget id | Named widget |
+| Nothing | Picker |
+
+`@inline` or `@openui` as the first line forces a type. Bare CSS, bare JavaScript and prose are not detected; start those with `@inline`.
+
 ## Inline blocks
 
-Put `@inline` on the first line to render HTML, CSS and JavaScript directly from the note:
+Start a block with HTML to render HTML, CSS and JavaScript directly from the note:
 
 ````markdown
 ```janus
-@inline
 <div id="demo">Loading…</div>
 <style>
 #demo { padding: 12px; border: 1px solid var(--background-modifier-border); }
@@ -77,8 +89,6 @@ document.getElementById("demo").textContent = `Today: ${janus.dates.today()}`;
 </script>
 ```
 ````
-
-Detection is marker-only. An empty block is the picker; a block starting with `@inline` (case-insensitive) is inline; every other block is a widget. HTML without `@inline` is not guessed: the plugin shows an error with an **Add `@inline`** action that inserts the marker and re-renders.
 
 Inline content is one HTML document or fragment. The plugin:
 
@@ -91,7 +101,6 @@ Inline content is one HTML document or fragment. The plugin:
 Optional inline config goes after the code, before the closing fence:
 
 ```janus
-@inline
 <div>x</div>
 @config
 accent: blue
@@ -203,6 +212,14 @@ A short text hint is not a layer: use the native `title` attribute, with `aria-l
 
 The official `weather` and `section-header` widgets live in the [Janus catalogue](https://github.com/bjornclauw/janus-catalog/tree/main/widgets). They use the same API described here, including `janus.block.setConfig`, `janus.frontmatter` and network access.
 
+## OpenUI widgets
+
+A widget folder can hold `index.openui` (an OpenUI program) and an optional `widget.json` (`{"title", "description", "icon"}`) instead of the three files. The block is the same: the id plus config lines. Config lines become `$variables` in the program, `$widget` and `$sourcePath` are provided, and `Mutation("block_set_config", {key: value})` saves config into the block. OpenUI needs component packs and **Enable JavaScript**. See the [Janus README](https://github.com/bjornclauw/obsidian-janus#openui-block-and-widget).
+
+## Install a widget
+
+Open the catalogue page of a widget, choose **Copy for Janus**, then run **Janus: install widget** in Obsidian and paste. Janus shows the files and writes them to `Janus/widgets/<id>/`. Nothing is downloaded by the plugin. A zip extracted into the widgets folder works too.
+
 ## Picker
 
 An empty `janus` code block shows a picker with all valid widgets from `Janus/widgets`. Click a card to put the widget name into the code block; the indentation of the fence is preserved.
@@ -305,6 +322,7 @@ All paths are relative to the vault and use `/`. Paths with `..`, hidden folders
 | `delete(path)` | `true`; moves to the trash. |
 | `writeJSON(path, value, options?)` | Like `write`, with `JSON.stringify(value, null, 2)`. |
 | `getResourcePath(path)` | Local URL for an image or attachment. |
+| `query(folder = "", options?)` | `{ rows, total }`: filtered, sorted, paged notes. See below. |
 | `process(path, callback)` | Read-modify-write; the callback returns text and the write policy is checked after it. |
 
 `options.recursive` defaults to `true`. With `false` only direct children of the folder are returned.
@@ -312,6 +330,23 @@ All paths are relative to the vault and use `/`. Paths with `..`, hidden folders
 `options.fields` limits the returned frontmatter to those keys, for example `{ fields: ["date", "start", "stop"] }`.
 
 `options.from` and `options.to` (`YYYY-MM-DD`) filter on `options.dateField` (default `date`) or, if that is missing, on a `DD-MM-YYYY` file name.
+
+### Query notes
+
+```js
+const { rows, total } = await janus.vault.query("Projects", {
+  tag: "#active",            // optional
+  where: { status: "todo" }, // frontmatter equality; a list field matches if it contains the value
+  sortBy: "due",             // name, path, date or a frontmatter field
+  order: "asc",
+  limit: 20,                 // default and cap 1000
+  offset: 0,
+  fields: ["status", "due"]  // at most 20; all when omitted
+});
+// rows: [{ path, name, date?, ...fields }]; total counts matches before offset and limit
+```
+
+`from`, `to`, `dateField` and `recursive` work as in `listNotes`. Use it instead of looping over `listNotes` and `read`.
 
 ### Safe overwrite
 
@@ -337,7 +372,7 @@ await janus.frontmatter.update("journal/11-11-2026.md", {
 });
 ```
 
-`update` uses Obsidian's `processFrontMatter`, so YAML stays intact.
+`update` uses Obsidian's `processFrontMatter`, so YAML stays intact. `get` returns nested objects and lists with their real structure.
 
 ## `janus.block`
 
@@ -487,6 +522,18 @@ async function capture(text) {
 ```
 
 ### Live refresh
+
+`janus.live` runs a function now and again whenever notes change. Runs are debounced (default 250 ms), never overlap, and stop when the widget unloads.
+
+```js
+const handle = janus.live(async () => {
+  const { rows } = await janus.vault.query("Projects", { where: { status: "todo" } });
+  render(rows);
+}, { debounce: 250, filter: { folder: "Projects" } });
+// handle.refresh() runs it now; handle.stop() ends it
+```
+
+Without `janus.live`, subscribe to events yourself:
 
 ```js
 let timer;

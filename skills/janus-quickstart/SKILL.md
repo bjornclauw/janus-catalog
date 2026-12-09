@@ -27,7 +27,6 @@ Do not use `data-janus-layer`, `janus.menu`, `janus.modal` or `janus.toast`; the
 
 ````markdown
 ```janus
-@inline
 <div id="app"></div>
 <style>
   #app { padding: 12px; }
@@ -38,7 +37,7 @@ Do not use `data-janus-layer`, `janus.menu`, `janus.modal` or `janus.toast`; the
 ```
 ````
 
-- `@inline` alone on the first line. Without it the block is read as a widget id.
+- Start with an HTML tag; Janus detects an inline block from it. `@inline` alone on the first line also works.
 - The rest is one HTML document. `<style>` and `<script>` inside it are extracted and applied inside the block.
 - The script receives `janus`, `root`, `host`, `document` and `window`. Use those; the global `document` cannot see markup inside the Shadow DOM.
 - Classic scripts only: no `type="module"` and no remote URLs.

@@ -47,6 +47,19 @@ for (const entry of fs.readdirSync(widgetsDist, { withFileTypes: true })) {
     entries[`${id}/${relative}`] = fs.readFileSync(file);
   }
   fs.writeFileSync(path.join(widgetsDist, `${id}.zip`), zipSync(entries, { level: 6 }));
+
+  // One JSON text for Janus: install widget. The user pastes it; Janus never downloads it.
+  const meta = JSON.parse(fs.readFileSync(path.join(folder, "widget.json"), "utf8"));
+  const files = {};
+  for (const [name, content] of Object.entries(entries)) {
+    const relative = name.slice(id.length + 1);
+    if (relative === "README.md") continue;
+    files[relative] = content.toString("utf8");
+  }
+  fs.writeFileSync(
+    path.join(widgetsDist, `${id}.janus.json`),
+    JSON.stringify({ janusWidget: 1, id, version: meta.version, files })
+  );
 }
 
 // GitHub Pages caches assets briefly; version them so a deploy is not masked

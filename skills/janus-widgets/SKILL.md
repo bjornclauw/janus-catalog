@@ -33,7 +33,7 @@ Do not use `data-janus-layer`, `janus.menu`, `janus.modal`, `janus.toast` or `ro
 3. Read `references/api.md` and `references/lifecycle.md`. Use the exact methods, options and error codes the reference documents; do not invent API. Read `references/styling.md`, `references/patterns.md`, `references/errors.md` or `references/security.md` as needed.
 4. Find the configured Janus vault root. The default is `Janus`. Read **Settings → Janus → Vault folder** or `.obsidian/plugins/janus/data.json` when it differs. A named widget must live under `<root>/widgets/<id>/` in the vault to appear in the picker.
 5. Choose the shape:
-   - One-off UI used in one note: an inline `@inline` block.
+   - One-off UI used in one note: an inline block (starts with an HTML tag).
    - Reused, configurable or picker-visible UI: `<root>/widgets/<id>/` with `index.html`, `style.css` and `script.js`. Create the widgets folder if it does not exist.
 
 ## Write the widget
@@ -57,7 +57,6 @@ Janus/widgets/<id>/
 
 ````markdown
 ```janus
-@inline
 <div id="app"></div>
 <style>
 #app { padding: 12px; border: 1px solid var(--background-modifier-border); border-radius: 8px; }
@@ -68,9 +67,13 @@ document.getElementById("app").textContent = `Today: ${janus.dates.today()}`;
 ```
 ````
 
-- `@inline` must be the first line. Without it, the block is treated as a widget id.
+- The first line must start with an HTML tag. Janus detects the block as inline from it. `@inline` as the first line is also accepted and is needed for bare CSS or JavaScript.
 - The content is one HTML document or fragment with embedded styles and scripts. Local classic assets are allowed.
 - Add `@config` on its own line after the content, followed by `key: value` lines, when the block needs configuration.
+
+### OpenUI widget
+
+A widget folder may hold `index.openui` (plus optional `widget.json` with `title`, `description`, `icon`) instead of the three files. Config lines are `$variables`; `$widget` and `$sourcePath` are provided; `Mutation("block_set_config", {key: value})` saves config. It needs OpenUI packs and **Enable JavaScript**.
 
 ## Rules
 

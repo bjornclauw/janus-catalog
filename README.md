@@ -2,10 +2,10 @@
 
 # Janus Catalogue
 
-[Browse the catalogue](https://bjornclauw.github.io/janus-catalog/) · Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript `janus` blocks in notes.
+[Browse the catalogue](https://bjornclauw.github.io/janus-catalog/) · Widgets for Janus, an Obsidian plugin that renders HTML/CSS/JavaScript and OpenUI `janus` blocks in notes.
 
 - Browse and search widgets on the static catalogue.
-- Copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.
+- Install with **Copy for Janus**, then **Janus: install widget** in Obsidian. Or copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.
 - Submit a widget by pull request; a maintainer reviews every version.
 
 ## Repository layout
@@ -49,7 +49,9 @@ Validation writes `reports/validation.json` and `reports/validation.md`. The rep
 
 ## Install a widget
 
-The Janus root is configurable (default `Janus`). Download the widget's zip from the catalogue and extract it into `<vault>/<your Janus folder>/widgets/`, or copy the whole folder:
+**Copy for Janus** on a widget's page copies one block of JSON (`{"janusWidget": 1, "id", "version", "files"}`). In Obsidian run **Janus: install widget**, paste it and confirm. Janus shows the files and whether the widget runs code, then writes them to `Janus/widgets/<id>/`. The plugin downloads nothing. The build writes the bundle to `widgets/<id>.janus.json`.
+
+To install by hand instead: the Janus root is configurable (default `Janus`). Download the widget's zip from the catalogue and extract it into `<vault>/<your Janus folder>/widgets/`, or copy the whole folder:
 
 ```text
 widgets/weather/  ->  <vault>/<your Janus folder>/widgets/weather/

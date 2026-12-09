@@ -17,7 +17,8 @@
 
 ## The inline block does not run
 
-- Confirm `@inline` is the first line and is spelled correctly.
+- Confirm the first line is an HTML tag (or `@inline`).
+- Confirm **Enable JavaScript** is on.
 - Confirm **Enable inline blocks** is on.
 - Check the console for a script error.
 - If the content contains triple backticks, use four or more backticks around the `janus` fence.

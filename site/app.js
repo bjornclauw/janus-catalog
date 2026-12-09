@@ -350,13 +350,27 @@ const openDetail = widget => {
 
   const actions = document.createElement("div");
   actions.className = "actions";
-  const download = text("a", "Download .zip", "button");
+  const download = text("a", "Download .zip", "button secondary");
   download.href = `./widgets/${widget.id}.zip`;
   download.download = `${widget.id}.zip`;
   actions.append(download);
+  const install = text("button", "Copy for Janus", "button");
+  install.type = "button";
+  install.addEventListener("click", async () => {
+    try {
+      const response = await fetch(`./widgets/${widget.id}.janus.json`, { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await copyText(await response.text());
+      install.textContent = "Copied";
+    } catch {
+      install.textContent = "Copy failed";
+    }
+    setTimeout(() => { install.textContent = "Copy for Janus"; }, 1500);
+  });
+  actions.prepend(install);
   const copy = text("button", "Copy block", "button secondary");
   copy.type = "button";
-  const blockText = `\`\`\`ui\n${widget.block?.example || widget.id}\n\`\`\``;
+  const blockText = `\`\`\`janus\n${widget.block?.example || widget.id}\n\`\`\``;
   copy.addEventListener("click", async () => {
     await copyText(blockText);
     copy.textContent = "Copied";
@@ -369,7 +383,7 @@ const openDetail = widget => {
   folder.rel = "noreferrer";
   actions.append(folder);
   detailBody.append(actions);
-  detailBody.append(text("p", "Extract the zip into <vault>/<your Janus folder>/widgets/, then paste the block into a note.", "muted"));
+  detailBody.append(text("p", "In Obsidian run \"Janus: install widget\" and paste what Copy for Janus gave you, then paste the block into a note. Or extract the zip into <vault>/<your Janus folder>/widgets/.", "muted"));
 
   detailBody.append(text("h3", "README"));
   const readmeBox = text("div", "Loading README…", "readme muted");
