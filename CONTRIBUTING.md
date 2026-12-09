@@ -26,6 +26,10 @@ Then:
 8. Generate the screenshots: `npm run screenshot -- --id my-widget` writes `screenshot-light.png` and `screenshot-dark.png`; commit both. The command sets `screenshots` in `widget.json`.
 9. Open a pull request. Sign off the DCO with `git commit -s`.
 
+## OpenUI widgets
+
+A widget may be an OpenUI program instead of HTML, CSS and JavaScript. Put the program in `index.openui` and list only that file in `widget.json` (no `index.html`, `style.css`, `script.js` or `assets/`). The scanner reads the tools the program calls (`Query`, `Mutation`) and computes access from them. Unknown tools and an `http_request` without a literal URL are flagged. Config lines are `$variables`; declare defaults in the program and document the keys in `block.config`. Say in the README that the widget needs the OpenUI component pack and **Enable JavaScript**. `npm run screenshot` does not support OpenUI widgets yet, so they ship without screenshots.
+
 ## Categories
 
 Every widget has exactly one `category` from this list. It describes the widget's job in the note, not its topic — put the topic in `tags` (`weather`, `habit`, `finance`).

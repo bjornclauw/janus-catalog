@@ -10,7 +10,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-const REQUIRED_FILES = ["index.html", "style.css", "script.js"];
+const CLASSIC_FILES = ["index.html", "style.css", "script.js"];
+const OPENUI_FILE = "index.openui";
 const METADATA_FILES = new Set(["widget.json", "README.md", "CHANGELOG.md"]);
 
 const errors = [];
@@ -119,7 +120,11 @@ for (const dir of dirs) {
 
   const files = Array.isArray(manifest.files) ? manifest.files : [];
   if (!files.length) fail(manifestFile, "files must list the widget files");
-  for (const required of REQUIRED_FILES) {
+  const isOpenUi = files.includes(OPENUI_FILE);
+  if (isOpenUi && files.some(file => CLASSIC_FILES.includes(file) || file.startsWith("assets/"))) {
+    fail(manifestFile, "an OpenUI widget lists index.openui only (no index.html, style.css, script.js or assets)");
+  }
+  for (const required of isOpenUi ? [OPENUI_FILE] : CLASSIC_FILES) {
     if (!files.includes(required)) fail(manifestFile, `files must include ${required}`);
     if (!fs.existsSync(path.join(folder, required))) fail(folder, `${required} is missing`);
   }
@@ -183,12 +188,14 @@ for (const dir of dirs) {
     }
   }
 
-  try {
-    execFileSync(process.execPath, ["--check", path.join(folder, "script.js")], { stdio: "pipe" });
-  } catch (error) {
-    fail(folder, `script.js does not parse: ${error.stderr?.toString().trim() || error.message}`);
+  if (!isOpenUi) {
+    try {
+      execFileSync(process.execPath, ["--check", path.join(folder, "script.js")], { stdio: "pipe" });
+    } catch (error) {
+      fail(folder, `script.js does not parse: ${error.stderr?.toString().trim() || error.message}`);
+    }
+    checkAssetTags(fs.readFileSync(path.join(folder, "index.html"), "utf8"), folder);
   }
-  checkAssetTags(fs.readFileSync(path.join(folder, "index.html"), "utf8"), folder);
 
   const scanned = scanWidget(folder, manifest);
   const findings = scanned.findings;

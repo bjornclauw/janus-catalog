@@ -18,6 +18,7 @@ widgets/<id>/             self-contained widget folder
   index.html
   style.css
   script.js
+  index.openui            OpenUI widget: this file replaces the three above
   screenshot-light.png    generated preview, light
   screenshot-dark.png     generated preview, dark
   assets/                 optional local assets, referenced as ./assets/...

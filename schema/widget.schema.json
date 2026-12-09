@@ -55,7 +55,7 @@
     "deprecated": { "type": "boolean" },
     "files": {
       "type": "array",
-      "minItems": 3,
+      "minItems": 1,
       "uniqueItems": true,
       "items": { "type": "string" }
     },

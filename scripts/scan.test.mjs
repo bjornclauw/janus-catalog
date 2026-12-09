@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { scanCss, scanHtml, scanScript, scanWidget } from "./scan.mjs";
+import { scanCss, scanHtml, scanOpenUi, scanScript, scanWidget } from "./scan.mjs";
 
 const codes = findings => findings.map(item => item.code);
 
@@ -180,4 +180,33 @@ test("scanWidget merges detection across the widget files", () => {
   assert.equal(detected.includes("network"), true);
   assert.deepEqual(hosts, ["img.example"]);
   fs.rmSync(folder, { recursive: true, force: true });
+});
+
+test("scans an OpenUI program by the tools it calls", () => {
+  const { detected, hosts, findings } = scanOpenUi(`
+    $q = "x"
+    notes = Query("vault_notes", {folder: "A"}, {rows: [], total: 0})
+    save = Mutation("vault_append", {path: "Janus/data/a.md", text: "x"})
+    fm = Mutation("vault_update_frontmatter", {path: "a.md", values: {a: 1}})
+    cfg = Mutation("block_set_config", {city: $q})
+    net = Query("http_request", {url: "https://api.example.com/v1"}, {})
+    go = Action([@OpenUrl("https://example.org/")])
+  `);
+  assert.deepEqual(detected, [
+    "blockConfig", "externalNavigation", "frontmatterWrite", "network", "vaultRead", "vaultWrite"
+  ]);
+  assert.deepEqual(hosts, ["api.example.com", "example.org"]);
+  assert.deepEqual(findings, []);
+});
+
+test("flags unknown OpenUI tools and dynamic hosts", () => {
+  const { findings } = scanOpenUi('a = Query("vault_nuke", {}, {})\nb = Query("http_request", {url: $u}, {})');
+  assert.deepEqual(codes(findings).sort(), ["dynamic-host", "unknown-tool"]);
+});
+
+test("scanWidget scans index.openui", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "janus-openui-"));
+  fs.writeFileSync(path.join(folder, "index.openui"), 'n = Mutation("vault_delete", {path: "a.md"})');
+  const { detected } = scanWidget(folder, { files: ["index.openui"] });
+  assert.deepEqual(detected, ["vaultDelete"]);
 });

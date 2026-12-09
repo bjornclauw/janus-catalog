@@ -391,6 +391,55 @@ export function scanHtml(source, file) {
   return result(findings, detected, hosts);
 }
 
+const OPENUI_READ_TOOLS = new Set([
+  "vault_notes", "vault_files", "vault_read", "vault_read_many", "vault_read_json", "vault_stat",
+  "vault_exists", "vault_frontmatter", "vault_tags", "vault_aliases", "vault_headings",
+  "vault_links", "vault_backlinks", "vault_today"
+]);
+const OPENUI_WRITE_TOOLS = new Set([
+  "vault_create", "vault_write", "vault_append", "vault_prepend", "vault_replace",
+  "vault_toggle_task", "vault_insert_under_heading", "vault_write_json", "vault_create_folder"
+]);
+
+/** OpenUI program: tool names in Query/Mutation calls decide the access it needs. */
+export function scanOpenUi(source, file = "index.openui") {
+  const findings = [];
+  const detected = new Set();
+  const hosts = new Set();
+  const lineOf = index => source.slice(0, index).split("\n").length;
+  for (const match of source.matchAll(/\b(?:Query|Mutation)\(\s*["']([A-Za-z0-9_]+)["']([^\n]*)/g)) {
+    const [, tool, rest] = match;
+    if (OPENUI_READ_TOOLS.has(tool)) detected.add("vaultRead");
+    else if (OPENUI_WRITE_TOOLS.has(tool)) detected.add("vaultWrite");
+    else if (tool === "vault_update_frontmatter") detected.add("frontmatterWrite");
+    else if (tool === "vault_move") detected.add("vaultMove");
+    else if (tool === "vault_delete") detected.add("vaultDelete");
+    else if (tool === "vault_open") detected.add("navigation");
+    else if (tool === "block_set_config") detected.add("blockConfig");
+    else if (tool === "http_request") {
+      detected.add("network");
+      const url = rest.match(/https?:\/\/[^"'\s,}]+/i)?.[0];
+      const host = url ? hostOf(url) : null;
+      if (host) hosts.add(host);
+      else findings.push(finding("warn", "dynamic-host", "http_request host is not a literal URL", file, lineOf(match.index)));
+    } else {
+      findings.push(finding("warn", "unknown-tool", `unknown OpenUI tool "${tool}"`, file, lineOf(match.index)));
+    }
+  }
+  if (/@OpenUrl\(/.test(source)) detected.add("externalNavigation");
+  for (const [, url] of source.matchAll(/["'](https?:\/\/[^"'\s]+)["']/g)) {
+    const host = hostOf(url);
+    if (host && !IGNORED_HOSTS.has(host)) {
+      detected.add("network");
+      hosts.add(host);
+    }
+  }
+  for (const [pattern, label] of SECRET_PATTERNS) {
+    if (pattern.test(source)) findings.push(finding("high", "secret", `${label} found`, file));
+  }
+  return result(findings, detected, hosts);
+}
+
 export function scanCss(source, file) {
   const findings = [];
   const detected = new Set();
@@ -430,6 +479,8 @@ export function scanWidget(folder, manifest) {
       merge(scanScript(fs.readFileSync(file, "utf8"), { file: display }));
     } else if (relative.endsWith(".css")) {
       merge(scanCss(fs.readFileSync(file, "utf8"), display));
+    } else if (relative.endsWith(".openui")) {
+      merge(scanOpenUi(fs.readFileSync(file, "utf8"), display));
     } else if (relative.endsWith(".html")) {
       merge(scanHtml(fs.readFileSync(file, "utf8"), display));
     }
