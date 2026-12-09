@@ -48,6 +48,7 @@
           "source": { "type": "string" },
           "block": { "type": "object" },
           "capabilities": { "type": "object" },
+          "audit": { "type": "object" },
           "declaredCapabilities": {
             "type": "array",
             "items": { "type": "string" }

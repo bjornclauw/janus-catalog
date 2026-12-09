@@ -119,6 +119,23 @@
         "notifications": false,
         "network": []
       },
+      "audit": {
+        "scanner": 1,
+        "high": 0,
+        "warn": 0,
+        "info": 1,
+        "findings": [
+          {
+            "level": "info",
+            "code": "form",
+            "message": "form found; check where it submits",
+            "file": "index.html"
+          }
+        ],
+        "files": 3,
+        "bytes": 7497,
+        "reviewMatchesCode": true
+      },
       "installPath": "widgets/section-header",
       "review": {
         "id": "section-header",
@@ -241,6 +258,50 @@
           "geocoding-api.open-meteo.com",
           "ipwho.is"
         ]
+      },
+      "audit": {
+        "scanner": 1,
+        "high": 0,
+        "warn": 2,
+        "info": 3,
+        "findings": [
+          {
+            "level": "info",
+            "code": "form",
+            "message": "form found; check where it submits",
+            "file": "index.html"
+          },
+          {
+            "level": "warn",
+            "code": "html-sink",
+            "message": "innerHTML writes HTML; make sure the value is trusted or sanitized",
+            "file": "script.js",
+            "line": 161
+          },
+          {
+            "level": "info",
+            "code": "dynamic-network",
+            "message": "window.fetch target is built at runtime; verify the host manually",
+            "file": "script.js",
+            "line": 678
+          },
+          {
+            "level": "info",
+            "code": "dynamic-network",
+            "message": "window.fetch target is built at runtime; verify the host manually",
+            "file": "script.js",
+            "line": 978
+          },
+          {
+            "level": "warn",
+            "code": "long-line",
+            "message": "line longer than 4000 characters; likely minified or obfuscated",
+            "file": "assets/weather-icons.js"
+          }
+        ],
+        "files": 4,
+        "bytes": 188043,
+        "reviewMatchesCode": true
       },
       "installPath": "widgets/weather",
       "review": {

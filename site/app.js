@@ -22,7 +22,7 @@ const text = (tag, value, className) => {
   return element;
 };
 
-const capabilityText = capabilities => {
+const capabilityList = capabilities => {
   const parts = [];
   if (capabilities.network?.length) parts.push(`${capabilities.network.length} network host${capabilities.network.length === 1 ? "" : "s"}`);
   if (capabilities.vaultRead) parts.push("reads the vault");
@@ -46,8 +46,86 @@ const capabilityText = capabilities => {
   if (capabilities.credentials) parts.push("credential APIs");
   if (capabilities.workers) parts.push("background workers");
   if (capabilities.notifications) parts.push("system notifications");
-  return parts.length ? parts.join(" · ") : "none detected";
+  return parts;
 };
+
+const capabilityText = capabilities => {
+  const parts = capabilityList(capabilities);
+  return parts.length ? parts.join(" · ") : "No special access";
+};
+
+const auditVerdict = widget => {
+  const audit = widget.audit;
+  if (!audit) return { tone: "warn", label: "Not audited" };
+  if (!audit.reviewMatchesCode) return { tone: "bad", label: "Changed since review" };
+  const acknowledged = widget.review?.highSignals ?? 0;
+  if (audit.high > acknowledged) return { tone: "bad", label: `${audit.high} high-risk signal${audit.high === 1 ? "" : "s"}` };
+  if (audit.warn > 0) return { tone: "warn", label: `${audit.warn} warning${audit.warn === 1 ? "" : "s"}` };
+  return { tone: "ok", label: "No warnings" };
+};
+
+const AUDIT_HELP = {
+  high: "Patterns that can hurt: needs a reviewer's explicit sign-off.",
+  warn: "Worth a look before you install.",
+  info: "Context, not a problem by itself."
+};
+
+const auditPanel = widget => {
+  const audit = widget.audit;
+  const panel = document.createElement("section");
+  panel.className = "audit";
+  panel.append(text("h3", "Automated audit"));
+  if (!audit) {
+    panel.append(text("p", "No audit data for this widget.", "muted"));
+    return panel;
+  }
+  const verdict = auditVerdict(widget);
+  const head = document.createElement("p");
+  head.append(text("span", verdict.label, `pill ${verdict.tone}`));
+  head.append(document.createTextNode(` ${audit.files} file${audit.files === 1 ? "" : "s"}, ${(audit.bytes / 1024).toFixed(1)} KB scanned.`));
+  panel.append(head);
+
+  const checks = document.createElement("ul");
+  checks.className = "checks";
+  const check = (ok, label) => checks.append(text("li", `${ok ? "✓" : "✗"} ${label}`, ok ? "ok" : "bad"));
+  check(audit.reviewMatchesCode, audit.reviewMatchesCode ? "The reviewed code is the code listed here (hash match)." : "The files changed after the review.");
+  check(audit.high === 0 || (widget.review?.highSignals ?? 0) >= audit.high, audit.high ? "High-risk signals were acknowledged by the reviewer." : "No high-risk signals.");
+  const hosts = widget.capabilities?.network ?? [];
+  if (hosts.length) checks.append(text("li", `ℹ Talks to ${hosts.length} host${hosts.length === 1 ? "" : "s"}: ${hosts.join(", ")}.`, "note"));
+  else check(true, "Makes no network requests.");
+  panel.append(checks);
+
+  if (audit.findings.length) {
+    const details = document.createElement("details");
+    details.className = "findings";
+    if (audit.high || audit.warn) details.open = true;
+    details.append(text("summary", `${audit.findings.length} finding${audit.findings.length === 1 ? "" : "s"} (${audit.high} high, ${audit.warn} warnings, ${audit.info} info)`));
+    for (const level of ["high", "warn", "info"]) {
+      const items = audit.findings.filter(item => item.level === level);
+      if (!items.length) continue;
+      details.append(text("p", AUDIT_HELP[level], "muted small"));
+      const list = document.createElement("ul");
+      for (const item of items) {
+        const row = document.createElement("li");
+        row.append(text("span", level, `level ${level}`));
+        const place = `${item.file}${item.line ? `:${item.line}` : ""}`;
+        const link = text("a", place, "file-link");
+        link.href = `${REPO_URL}/blob/main/widgets/${widget.id}/${item.file}${item.line ? `#L${item.line}` : ""}`;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        row.append(link, document.createTextNode(` ${item.message}`));
+        list.append(row);
+      }
+      details.append(list);
+    }
+    panel.append(details);
+  }
+  panel.append(text("p", "The scanner reads the source for risky patterns and the access it needs. It finds signals, not proof. A maintainer also reads every version.", "muted small"));
+  return panel;
+};
+
+const isOpenUi = widget => (widget.files ?? []).some(file => (file.path || file).endsWith("index.openui"));
+const kindLabel = widget => (isOpenUi(widget) ? "OpenUI" : "HTML");
 
 const REPO_URL = "https://github.com/bjornclauw/janus-catalog";
 
@@ -281,7 +359,7 @@ const matches = widget => {
   const inCategory = state.category === "All" || widget.category === state.category;
   if (!inCategory) return false;
   if (!query) return true;
-  return [widget.title, widget.description, widget.author?.name, widget.category, ...(widget.tags ?? [])]
+  return [widget.title, widget.id, widget.description, widget.author?.name, widget.category, kindLabel(widget), ...(widget.tags ?? [])]
     .join(" ")
     .toLowerCase()
     .includes(query);
@@ -294,7 +372,9 @@ const renderCategories = () => {
   const rest = [...used].filter(name => !state.categories.includes(name));
   const values = ["All", ...ordered, ...rest];
   for (const value of values) {
-    const button = text("button", value, `chip${value === state.category ? " is-active" : ""}`);
+    const total = value === "All" ? state.widgets.length : state.widgets.filter(widget => widget.category === value).length;
+    const button = text("button", `${value} ${total}`, `chip${value === state.category ? " is-active" : ""}`);
+    button.setAttribute("aria-pressed", String(value === state.category));
     button.type = "button";
     button.addEventListener("click", () => {
       state.category = value;
@@ -303,6 +383,60 @@ const renderCategories = () => {
     });
     categories.append(button);
   }
+};
+
+const flash = (button, label, original) => {
+  button.textContent = label;
+  setTimeout(() => { button.textContent = original; }, 1600);
+};
+
+const installPanel = widget => {
+  const panel = document.createElement("section");
+  panel.className = "install";
+  panel.append(text("h3", "Install"));
+
+  const steps = document.createElement("ol");
+  steps.className = "install-steps";
+
+  const one = document.createElement("li");
+  one.append(text("span", "Copy the widget"));
+  const copyWidget = text("button", "Copy for Janus", "button");
+  copyWidget.type = "button";
+  copyWidget.addEventListener("click", async () => {
+    try {
+      const response = await fetch(`./widgets/${widget.id}.janus.json`, { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await copyText(await response.text());
+      flash(copyWidget, "Copied", "Copy for Janus");
+    } catch {
+      flash(copyWidget, "Copy failed, use the zip below", "Copy for Janus");
+    }
+  });
+  one.append(copyWidget);
+
+  const two = document.createElement("li");
+  const command = text("code", "Janus: install widget");
+  two.append(text("span", "In Obsidian open the command palette (Ctrl/Cmd+P), run "), command, text("span", ", paste, and press Install."));
+
+  const three = document.createElement("li");
+  three.append(text("span", "Paste this block into a note:"));
+  const block = `\`\`\`janus\n${widget.block?.example || widget.id}\n\`\`\``;
+  const pre = text("pre", block, "code");
+  const copyBlock = text("button", "Copy block", "button secondary");
+  copyBlock.type = "button";
+  copyBlock.addEventListener("click", async () => {
+    await copyText(block);
+    flash(copyBlock, "Copied", "Copy block");
+  });
+  three.append(pre, copyBlock);
+
+  steps.append(one, two, three);
+  panel.append(steps);
+
+  const needs = ["Needs Enable JavaScript in Settings → Janus."];
+  if (isOpenUi(widget)) needs.push("Also needs an OpenUI component pack (see the Janus README).");
+  panel.append(text("p", needs.join(" "), "muted small"));
+  return panel;
 };
 
 const openDetail = widget => {
@@ -319,23 +453,41 @@ const openDetail = widget => {
   const viewer = shotViewer(widget);
   if (viewer) detailBody.append(viewer);
 
+  const install = installPanel(widget);
+  detailBody.append(install);
+
+  const access = document.createElement("section");
+  access.className = "access";
+  access.append(text("h3", "Access this widget needs"));
+  const accessEntries = capabilityList(widget.capabilities || {});
+  if (accessEntries.length) {
+    const items = document.createElement("ul");
+    items.className = "access-list";
+    for (const entry of accessEntries) items.append(text("li", entry));
+    access.append(items);
+  } else {
+    access.append(text("p", "No special access detected in the source.", "muted"));
+  }
+  access.append(text("p", "Found by scanning the source. Read the code if you are unsure.", "muted small"));
+  if (widget.declaredCapabilities?.length) {
+    access.append(text("p", `Declared by the author, not detected: ${widget.declaredCapabilities.join(", ")}.`, "muted small"));
+  }
+  detailBody.append(access);
+  detailBody.append(auditPanel(widget));
+
   const facts = document.createElement("dl");
   facts.className = "facts";
   const add = (label, value) => {
     facts.append(text("dt", label), text("dd", value));
   };
+  add("Type", isOpenUi(widget) ? "OpenUI program" : "HTML, CSS and JavaScript");
   add("Author", widget.author?.name || "Unknown");
   add("Version", widget.version);
   add("License", widget.license);
-  add("Janus API", widget.janusApi);
   add("Category", widget.category);
-  add("Access detected in source", capabilityText(widget.capabilities || {}));
-  if (widget.declaredCapabilities?.length) {
-    add("Declared, not detected", widget.declaredCapabilities.join(", "));
-  }
   add("Review", widget.review?.status === "reviewed"
-    ? `reviewed ${widget.review.reviewedAt || ""} by ${widget.review.reviewer || "a maintainer"}`
-    : "not reviewed for this version");
+    ? `Reviewed ${widget.review.reviewedAt || ""} by ${widget.review.reviewer || "a maintainer"}`
+    : "Not reviewed for this version");
   detailBody.append(facts);
 
   if (widget.tags?.length) {
@@ -345,45 +497,18 @@ const openDetail = widget => {
     detailBody.append(tags);
   }
 
-  const warning = text("p", "This widget is code: check the access list above and read the source before installing.", "warning-inline");
-  detailBody.append(warning);
-
-  const actions = document.createElement("div");
-  actions.className = "actions";
+  const more = document.createElement("div");
+  more.className = "actions";
   const download = text("a", "Download .zip", "button secondary");
   download.href = `./widgets/${widget.id}.zip`;
   download.download = `${widget.id}.zip`;
-  actions.append(download);
-  const install = text("button", "Copy for Janus", "button");
-  install.type = "button";
-  install.addEventListener("click", async () => {
-    try {
-      const response = await fetch(`./widgets/${widget.id}.janus.json`, { cache: "no-cache" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await copyText(await response.text());
-      install.textContent = "Copied";
-    } catch {
-      install.textContent = "Copy failed";
-    }
-    setTimeout(() => { install.textContent = "Copy for Janus"; }, 1500);
-  });
-  actions.prepend(install);
-  const copy = text("button", "Copy block", "button secondary");
-  copy.type = "button";
-  const blockText = `\`\`\`janus\n${widget.block?.example || widget.id}\n\`\`\``;
-  copy.addEventListener("click", async () => {
-    await copyText(blockText);
-    copy.textContent = "Copied";
-    setTimeout(() => { copy.textContent = "Copy block"; }, 1200);
-  });
-  actions.append(copy);
-  const folder = text("a", "View folder on GitHub", "button secondary");
+  const folder = text("a", "View source on GitHub", "button secondary");
   folder.href = `${REPO_URL}/tree/main/widgets/${widget.id}`;
   folder.target = "_blank";
   folder.rel = "noreferrer";
-  actions.append(folder);
-  detailBody.append(actions);
-  detailBody.append(text("p", "In Obsidian run \"Janus: install widget\" and paste what Copy for Janus gave you, then paste the block into a note. Or extract the zip into <vault>/<your Janus folder>/widgets/.", "muted"));
+  more.append(download, folder);
+  detailBody.append(more);
+  detailBody.append(text("p", "The zip is for manual installs: extract it into your Janus folder under widgets/.", "muted small"));
 
   detailBody.append(text("h3", "README"));
   const readmeBox = text("div", "Loading README…", "readme muted");
@@ -414,6 +539,7 @@ const openDetail = widget => {
   files.append(list);
   detailBody.append(files);
 
+  history.replaceState(null, "", `#${widget.id}`);
   dialog.showModal();
 };
 
@@ -429,12 +555,19 @@ const card = widget => {
   const top = document.createElement("div");
   top.className = "card-top";
   top.append(text("span", (widget.title || "?").slice(0, 1).toUpperCase(), "card-icon"));
-  top.append(text("span", widget.official ? "Official" : "Community", `badge${widget.official ? " is-official" : ""}`));
+  const badges = document.createElement("span");
+  badges.className = "badges";
+  const verdict = auditVerdict(widget);
+  badges.append(text("span", verdict.label, `badge audit-${verdict.tone}`));
+  badges.append(text("span", kindLabel(widget), "badge"));
+  badges.append(text("span", widget.official ? "Official" : "Community", `badge${widget.official ? " is-official" : ""}`));
+  top.append(badges);
   button.append(top);
   button.append(text("h2", widget.title));
   button.append(text("p", widget.description, "muted"));
+  button.append(text("p", `Access: ${capabilityText(widget.capabilities || {})}`, "capabilities"));
   button.append(text("p", `${widget.author?.name || "Unknown"} · v${widget.version} · ${widget.license}`, "meta"));
-  button.append(text("p", capabilityText(widget.capabilities || {}), "capabilities"));
+  button.append(text("span", "View and install →", "card-cta"));
   return button;
 };
 
@@ -462,7 +595,17 @@ search.addEventListener("input", () => {
   state.query = search.value.trim();
   render();
 });
+document.querySelector("#clear").addEventListener("click", () => {
+  state.query = "";
+  state.category = "All";
+  search.value = "";
+  renderCategories();
+  render();
+});
 close.addEventListener("click", () => dialog.close());
+dialog.addEventListener("close", () => {
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+});
 dialog.addEventListener("click", event => {
   if (event.target === dialog) dialog.close();
 });
@@ -475,6 +618,8 @@ try {
   state.categories = (catalog.categories ?? []).map(category => category.name);
   renderCategories();
   render();
+  const linked = state.widgets.find(widget => widget.id === decodeURIComponent(location.hash.slice(1)));
+  if (linked) openDetail(linked);
 } catch (cause) {
   error.hidden = false;
   error.textContent = `Could not load catalog.json: ${cause.message}`;

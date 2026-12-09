@@ -27,31 +27,42 @@
     <section class="hero">
       <div>
         <p class="eyebrow">For the Janus Obsidian plugin</p>
-        <h1>A catalogue of reviewed widgets.</h1>
-        <p class="lede">Each widget is plain HTML, CSS and JavaScript. Download a widget and extract it into <code>&lt;vault&gt;/&lt;your Janus folder&gt;/widgets/</code>, or use the Janus catalog tab when it ships.</p>
+        <h1>Widgets for your notes.</h1>
+        <p class="lede">Dashboards, trackers and forms that render inside an Obsidian note. Pick one, copy it, paste it into Obsidian. A maintainer reviewed every version.</p>
+        <p class="links"><a class="button" href="https://github.com/bjornclauw/obsidian-janus#installation" target="_blank" rel="noreferrer">Get Janus</a> <a class="button secondary" href="https://github.com/bjornclauw/janus-catalog/blob/main/docs/start-here.md" target="_blank" rel="noreferrer">New to Janus? Start here</a></p>
       </div>
       <aside class="warning">
-        <strong>These are programs.</strong>
-        <p>Widgets run with full Obsidian and Electron privileges. Listing means a maintainer reviewed that version; it is not a safety guarantee. Read the source before installing.</p>
+        <strong>Widgets are programs.</strong>
+        <p>They run code with full access to Obsidian and your vault. Review means a maintainer read that version. It is not a safety guarantee. Check the access list on each widget.</p>
       </aside>
+    </section>
+
+    <section class="steps" aria-label="How to install a widget">
+      <h2 class="visually-hidden">How to install a widget</h2>
+      <ol>
+        <li><strong>Pick a widget</strong><span>Open one below and read what access it needs.</span></li>
+        <li><strong>Copy for Janus</strong><span>Press the button on the widget page.</span></li>
+        <li><strong>Install in Obsidian</strong><span>Run the command <code>Janus: install widget</code> and paste.</span></li>
+        <li><strong>Add it to a note</strong><span>Paste the block shown on the widget page.</span></li>
+      </ol>
     </section>
 
     <section class="controls" aria-label="Filter widgets">
       <label class="search">
         <span class="visually-hidden">Search widgets</span>
-        <input id="search" type="search" placeholder="Search widgets, authors or tags" autocomplete="off">
+        <input id="search" type="search" placeholder="Search by name, topic or author" autocomplete="off">
       </label>
       <div id="categories" class="chips" aria-label="Categories"></div>
     </section>
 
     <p id="count" class="count" role="status"></p>
     <section id="grid" class="grid" aria-label="Widgets"></section>
-    <p id="empty" class="empty" hidden>No widgets match that search.</p>
+    <p id="empty" class="empty" hidden>No widgets match. <button id="clear" class="linklike" type="button">Clear search and filters</button></p>
     <p id="error" class="error" hidden></p>
   </main>
 
   <footer class="shell footer">
-    <p>Janus Catalogue. Widgets keep their own licenses. <a href="./submit.html">Submit a widget</a>.</p>
+    <p>Janus Catalogue. Widgets keep their own licenses. <a href="./submit.html">Submit a widget</a> · <a href="https://github.com/bjornclauw/obsidian-janus" target="_blank" rel="noreferrer">Janus plugin</a> · <a href="https://github.com/bjornclauw/janus-catalog/blob/main/docs/widget-api.md" target="_blank" rel="noreferrer">Widget guide</a></p>
   </footer>
 
   <dialog id="detail" class="detail">

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { scanWidget, CAPABILITY_FLAGS, hostOf } from "./scan.mjs";
 import { CATEGORIES } from "./categories.mjs";
+import { widgetHash } from "./review-hash.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WIDGETS = path.join(ROOT, "widgets");
@@ -45,12 +46,28 @@ for (const dir of fs.readdirSync(WIDGETS, { withFileTypes: true })) {
   const declaredExtras = CAPABILITY_FLAGS.filter(flag => flag !== "network"
     && declared[flag] === true && !scanned.detected.includes(flag));
 
+  // Automated audit shown on the site: counts, findings and whether the review still matches the files.
+  const count = level => scanned.findings.filter(item => item.level === level).length;
+  const audit = {
+    scanner: 1,
+    high: count("high"),
+    warn: count("warn"),
+    info: count("info"),
+    findings: scanned.findings.slice(0, 60).map(({ level, code, message, file, line }) => ({
+      level, code, message, file, ...(line ? { line } : {})
+    })),
+    files: files.length,
+    bytes: files.reduce((total, file) => total + file.size, 0),
+    reviewMatchesCode: Boolean(review) && review.codeHash === widgetHash(folder, manifest)
+  };
+
   const { capabilities: _declared, screenshots: localScreenshots, ...rest } = metadata;
   const screenshots = Object.fromEntries(Object.entries(localScreenshots ?? {})
     .map(([theme, file]) => [theme, `widgets/${manifest.id}/${file}`]));
   widgets.push({
     ...rest,
     capabilities,
+    audit,
     ...(declaredExtras.length ? { declaredCapabilities: declaredExtras } : {}),
     installPath: `widgets/${manifest.id}`,
     files,

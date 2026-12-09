@@ -21,11 +21,12 @@
   <main class="shell prose">
     <p class="eyebrow">Contribute</p>
     <h1>Submit a widget.</h1>
+    <p class="muted">Short version: build it, run <code>npm test</code>, open a pull request. A maintainer reviews it.</p>
     <p class="lede">The catalogue is one repository of reviewed widgets. Every widget is source code that runs with full Obsidian privileges, so submissions go through a pull request and a maintainer review.</p>
 
     <h2>1. Create the folder</h2>
     <pre class="code">npm run new -- --id my-widget --title "My widget"</pre>
-    <p>This writes <code>widgets/my-widget/</code> with <code>widget.json</code>, <code>index.html</code>, <code>style.css</code>, <code>script.js</code> and a README.</p>
+    <p>This writes <code>widgets/my-widget/</code> with <code>widget.json</code>, <code>index.html</code>, <code>style.css</code>, <code>script.js</code> and a README. A widget can also be an OpenUI program: use a single <code>index.openui</code> instead of the three files (no assets, no screenshots yet).</p>
 
     <h2>2. Make it self-contained</h2>
     <ul>
@@ -33,7 +34,7 @@
       <li>List every runtime file in <code>widget.json</code>.</li>
       <li>Pick one category from the fixed list (Plan, Track, Capture, Learn, Navigate, Analyze, Display, Layout, Automate); put the topic in <code>tags</code>.</li>
       <li>Access is detected from your code. Only add <code>capabilities</code> for what the scan cannot see, such as a host built at runtime.</li>
-      <li>Generate both screenshots with <code>npm run screenshot -- --id &lt;id&gt;</code> and commit <code>screenshot-light.png</code> and <code>screenshot-dark.png</code>; they are rendered with a mock <code>ui</code> from your block example.</li>
+      <li>Generate both screenshots with <code>npm run screenshot -- --id &lt;id&gt;</code> and commit <code>screenshot-light.png</code> and <code>screenshot-dark.png</code>; they are rendered with a mock <code>janus</code> API from your block example.</li>
       <li>Use an SPDX license; the catalogue does not accept unlicensed code.</li>
     </ul>
 
