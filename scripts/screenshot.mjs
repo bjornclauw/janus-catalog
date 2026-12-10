@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
@@ -85,13 +87,14 @@ function htmlParts(html) {
   return { markup, styles, links, scripts };
 }
 
-const parts = htmlParts(read("index.html"));
-if (parts.links.some(link => !fs.existsSync(path.join(folder, ...link.split("/"))))) {
+const isOpenUi = fs.existsSync(path.join(folder, "index.openui"));
+const parts = isOpenUi ? null : htmlParts(read("index.html"));
+if (parts && parts.links.some(link => !fs.existsSync(path.join(folder, ...link.split("/"))))) {
   console.error("A stylesheet in index.html does not exist.");
   process.exit(1);
 }
-const css = [...parts.links.map(read), ...parts.styles, read("style.css")].join("\n");
-const js = [...parts.scripts, read("script.js")].join("\n;\n");
+const css = parts ? [...parts.links.map(read), ...parts.styles, read("style.css")].join("\n") : "";
+const js = parts ? [...parts.scripts, read("script.js")].join("\n;\n") : "";
 const config = parseConfig(manifest.block?.example);
 
 const PALETTES = {
@@ -227,6 +230,47 @@ function buildHtml(theme) {
 </html>`;
 }
 
+function runOpenUi() {
+  const janusRepo = process.env.JANUS_REPO;
+  const pack = process.env.OPENUI_PACK;
+  if (!janusRepo || !pack) {
+    console.error("OpenUI screenshots need JANUS_REPO (an obsidian-janus checkout with npm ci done) and OPENUI_PACK (the folder with pack.json and render.js).");
+    process.exit(1);
+  }
+  const configText = String(manifest.block?.example ?? "").split(/\r?\n/).slice(1).join("\n");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "janus-shot-"));
+  try {
+    for (const theme of themes) {
+      const themeFile = path.join(tmp, `${theme}.css`);
+      fs.writeFileSync(themeFile, themeCss(theme));
+      const run = spawnSync(process.execPath, [
+        path.join(janusRepo, "scripts", "openui-preview.mjs"),
+        "--program", path.join(folder, "index.openui"),
+        "--pack", pack,
+        "--out", path.join(folder, `screenshot-${theme}.png`),
+        "--theme-css", themeFile,
+        "--config", configText,
+        "--width", String(width),
+        "--wait", String(wait)
+      ], { cwd: janusRepo, encoding: "utf8", env: process.env });
+      process.stdout.write(run.stdout ?? "");
+      if (run.status !== 0) {
+        console.error(run.stderr || "The OpenUI preview failed.");
+        process.exit(1);
+      }
+      console.log(`Wrote widgets/${id}/screenshot-${theme}.png (${theme}, ${width}px, OpenUI).`);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+if (isOpenUi) {
+  runOpenUi();
+  updateManifest();
+  process.exit(0);
+}
+
 const MIME = {
   ".css": "text/css",
   ".html": "text/html",
@@ -273,7 +317,7 @@ const server = http.createServer((request, response) => {
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 try {
   for (const theme of themes) {
     const context = await browser.newContext({
@@ -312,24 +356,28 @@ try {
   server.close();
 }
 
-const generated = Object.fromEntries(themes.map(theme => [theme, `screenshot-${theme}.png`]));
-const existing = manifest.screenshots ?? {};
-const merged = {};
-for (const theme of ["light", "dark"]) {
-  const value = generated[theme] ?? existing[theme];
-  if (value) merged[theme] = value;
-}
-const objectText = `{\n${Object.entries(merged).map(([theme, file]) => `    "${theme}": "${file}"`).join(",\n")}\n  }`;
-let text = fs.readFileSync(manifestFile, "utf8");
-const before = text;
-text = text.replace(/,\s*\n\s*"screenshot"\s*:\s*"[^"]*"\s*(?=\n})/, "");
-text = text.replace(/\n\s*"screenshot"\s*:\s*"[^"]*",?/, "");
-if (/"screenshots"\s*:/.test(text)) {
-  text = text.replace(/("screenshots"\s*:\s*)\{[\s\S]*?\n  \}/, `$1${objectText}`);
-} else {
-  text = text.replace(/\n}\s*$/, `,\n  "screenshots": ${objectText}\n}\n`);
-}
-if (text !== before) {
-  fs.writeFileSync(manifestFile, text);
-  console.log(`Set "screenshots" in widgets/${id}/widget.json.`);
+updateManifest();
+
+function updateManifest() {
+  const generated = Object.fromEntries(themes.map(theme => [theme, `screenshot-${theme}.png`]));
+  const existing = manifest.screenshots ?? {};
+  const merged = {};
+  for (const theme of ["light", "dark"]) {
+    const value = generated[theme] ?? existing[theme];
+    if (value) merged[theme] = value;
+  }
+  const objectText = `{\n${Object.entries(merged).map(([theme, file]) => `    "${theme}": "${file}"`).join(",\n")}\n  }`;
+  let text = fs.readFileSync(manifestFile, "utf8");
+  const before = text;
+  text = text.replace(/,\s*\n\s*"screenshot"\s*:\s*"[^"]*"\s*(?=\n})/, "");
+  text = text.replace(/\n\s*"screenshot"\s*:\s*"[^"]*",?/, "");
+  if (/"screenshots"\s*:/.test(text)) {
+    text = text.replace(/("screenshots"\s*:\s*)\{[\s\S]*?\n  \}/, `$1${objectText}`);
+  } else {
+    text = text.replace(/\n}\s*$/, `,\n  "screenshots": ${objectText}\n}\n`);
+  }
+  if (text !== before) {
+    fs.writeFileSync(manifestFile, text);
+    console.log(`Set "screenshots" in widgets/${id}/widget.json.`);
+  }
 }

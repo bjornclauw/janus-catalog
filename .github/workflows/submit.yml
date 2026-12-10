@@ -1,0 +1,164 @@
+name: Widget submission
+
+# Triggered by the "Submit a widget" issue form. The issue text is data: it is passed through
+# files and environment variables, never interpolated into a shell command. Contributor code
+# only runs in the build job, which has a read-only token. The publish job has write access but
+# runs no contributor code; it copies whitelisted files.
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+concurrency:
+  group: submit-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  build:
+    if: contains(github.event.issue.labels.*.name, 'widget-submission')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BODY: ${{ github.event.issue.body }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      ASSOCIATION: ${{ github.event.issue.author_association }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Check the submission
+        id: parse
+        run: |
+          printf '%s' "$BODY" > body.md
+          node scripts/intake.mjs parse --body-file body.md --author "$AUTHOR" --association "$ASSOCIATION" --result intake-out/result.json
+          echo "ok=$(jq -r .ok intake-out/result.json)" >> "$GITHUB_OUTPUT"
+          echo "openui=$(jq -r '.openui // false' intake-out/result.json)" >> "$GITHUB_OUTPUT"
+          echo "id=$(jq -r '.id // empty' intake-out/result.json)" >> "$GITHUB_OUTPUT"
+      - name: Browser for screenshots
+        if: steps.parse.outputs.ok == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Janus and the OpenUI pack (OpenUI widgets only)
+        if: steps.parse.outputs.ok == 'true' && steps.parse.outputs.openui == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: bjornclauw/obsidian-janus
+          ref: ${{ vars.JANUS_REF || 'main' }}
+          path: janus
+      - name: OpenUI pack
+        if: steps.parse.outputs.ok == 'true' && steps.parse.outputs.openui == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: bjornclauw/janus-openui-pack
+          ref: ${{ vars.OPENUI_PACK_REF || 'main' }}
+          path: openui-pack
+      - name: Prepare the OpenUI preview
+        id: openui
+        if: steps.parse.outputs.ok == 'true' && steps.parse.outputs.openui == 'true'
+        run: |
+          (cd janus && npm ci && npx playwright install --with-deps chromium)
+          # The pack repository commits pack.json, render.js and style.css at its root.
+          pack=openui-pack
+          if [ ! -f "$pack/pack.json" ] || [ ! -f "$pack/render.js" ]; then
+            echo "janus-openui-pack has no pack.json and render.js at its root for ref ${{ vars.OPENUI_PACK_REF || 'main' }}." >&2
+            exit 1
+          fi
+          echo "pack=$(cd "$pack" && pwd)" >> "$GITHUB_OUTPUT"
+      - name: Screenshots
+        if: steps.parse.outputs.ok == 'true'
+        env:
+          JANUS_REPO: ${{ github.workspace }}/janus
+          OPENUI_PACK: ${{ steps.openui.outputs.pack }}
+        run: node scripts/intake.mjs shots --result intake-out/result.json
+      - name: Stage
+        run: |
+          mkdir -p stage
+          cp intake-out/result.json stage/result.json
+          id=$(jq -r '.id // empty' intake-out/result.json)
+          if [ "$(jq -r .ok intake-out/result.json)" = "true" ] && [ -n "$id" ]; then
+            mkdir -p stage/widgets
+            cp -r "widgets/$id" "stage/widgets/$id"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: submission
+          path: stage
+          include-hidden-files: false
+
+  publish:
+    needs: build
+    if: always() && contains(github.event.issue.labels.*.name, 'widget-submission')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
+      NUMBER: ${{ github.event.issue.number }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      AUTHOR_ID: ${{ github.event.issue.user.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v7
+        id: download
+        continue-on-error: true
+        with:
+          name: submission
+          path: stage
+      - name: Open or update the pull request
+        id: pr
+        run: |
+          if [ ! -f stage/result.json ]; then echo "state=crashed" >> "$GITHUB_OUTPUT"; exit 0; fi
+          status=$(node scripts/intake-publish.mjs --stage stage | tail -1)
+          if [ "$status" = "not-ok" ]; then echo "state=rejected" >> "$GITHUB_OUTPUT"; exit 0; fi
+          id=$(jq -r .id stage/result.json)
+          mode=$(jq -r .mode stage/result.json)
+          title=$(jq -r .title stage/result.json)
+          version=$(jq -r .version stage/result.json)
+          branch="widget/issue-$NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add "widgets/$id"
+          verb=Add; [ "$mode" = "update" ] && verb=Update
+          git commit -m "$verb widget $id $version" -m "Submitted by @$AUTHOR in #$NUMBER." -m "Co-authored-by: $AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>"
+          git push --force origin "$branch"
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$existing" ]; then
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+              --title "$verb widget: $title ($version)" \
+              --body "Closes #$NUMBER. Submitted by @$AUTHOR with the rights confirmation ticked.
+
+          Read the code and the scan in the issue comment, then comment \`/approve\` to record the review. The approve step writes \`reviews/$id.json\` and regenerates \`catalog.json\`; then merge."
+            existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          fi
+          echo "state=ok" >> "$GITHUB_OUTPUT"
+          echo "url=$(gh pr view "$existing" --json url --jq .url)" >> "$GITHUB_OUTPUT"
+      - name: Tell the contributor
+        env:
+          STATE: ${{ steps.pr.outputs.state }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          if [ "$STATE" = "ok" ]; then
+            node scripts/intake-report.mjs --result stage/result.json --pr-url "$PR_URL" > comment.md
+            gh issue edit "$NUMBER" --remove-label needs-changes || true
+          elif [ "$STATE" = "rejected" ]; then
+            node scripts/intake-report.mjs --result stage/result.json > comment.md
+            gh label create needs-changes --color d93f0b --description "The submission needs a change" 2>/dev/null || true
+            gh issue edit "$NUMBER" --add-label needs-changes
+          else
+            node scripts/intake-report.mjs > comment.md
+          fi
+          gh issue comment "$NUMBER" --body-file comment.md --edit-last --create-if-none

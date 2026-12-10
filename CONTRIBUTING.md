@@ -8,7 +8,22 @@ Every widget is reviewed source code. Keep the folder self-contained and the met
 - A widget must have a license. Use an SPDX identifier such as `MIT`, `Apache-2.0` or `CC0-1.0`.
 - Do not submit code you cannot explain, license or maintain.
 
-## Add a widget
+## Submit without git or npm
+
+1. In Janus run **Manage widgets** and press **Copy bundle** on your widget.
+2. Open **Issues, New issue, Submit a widget** and paste the bundle into the form. Fill in the title, description, category and license. A bundle over 65,000 characters can be attached as `bundle.txt` instead.
+3. The `Widget submission` workflow checks the bundle, writes `widgets/<id>/`, scans the code, makes screenshots (OpenUI widgets included) and opens a pull request. Problems are posted on the issue in plain language; edit the issue to retry.
+4. A maintainer reads the code and comments `/approve`. The `Approve widget` workflow records `reviews/<id>.json` and regenerates `catalog.json`.
+
+To update a widget, raise its `version`, copy the bundle again and submit the form with the same id. Only its author (the GitHub login in `widget.json`) or a maintainer can update it.
+
+### Maintainer setup
+
+- Labels `widget-submission` (set by the form) and `needs-changes` (created on first use).
+- Repository variables, optional: `JANUS_REF` (ref of `obsidian-janus` that has `scripts/openui-preview.mjs`, default `main`) and `OPENUI_PACK_REF` (ref of `janus-openui-pack`, default `main`; its root holds `pack.json`, `render.js` and `style.css`).
+- Pushes and pull requests made with the default `GITHUB_TOKEN` do not start other workflows. If branch protection requires the `Validate` check, add a `CATALOG_BOT_TOKEN` secret (a fine-grained token with contents and pull-request write access) so the bot's commits trigger it.
+
+## Add a widget with git
 
 ```bash
 npm run new -- --id my-widget --title "My widget"
@@ -28,7 +43,7 @@ Then:
 
 ## OpenUI widgets
 
-A widget may be an OpenUI program instead of HTML, CSS and JavaScript. Put the program in `index.openui` and list only that file in `widget.json` (no `index.html`, `style.css`, `script.js` or `assets/`). The scanner reads the tools the program calls (`Query`, `Mutation`) and computes access from them. Unknown tools and an `http_request` without a literal URL are flagged. Config lines are `$variables`; declare defaults in the program and document the keys in `block.config`. Say in the README that the widget needs the OpenUI component pack and **Enable JavaScript**. `npm run screenshot` does not support OpenUI widgets yet, so they ship without screenshots.
+A widget may be an OpenUI program instead of HTML, CSS and JavaScript. Put the program in `index.openui` and list only that file in `widget.json` (no `index.html`, `style.css`, `script.js` or `assets/`). The scanner reads the tools the program calls (`Query`, `Mutation`) and computes access from them. Unknown tools and an `http_request` without a literal URL are flagged. Config lines are `$variables`; declare defaults in the program and document the keys in `block.config`. Say in the README that the widget needs the OpenUI component pack and **Enable JavaScript**. Screenshots of OpenUI widgets need `JANUS_REPO` (an `obsidian-janus` checkout with `npm ci`) and `OPENUI_PACK` (the folder with `pack.json` and `render.js`) in the environment; the submission workflow sets both.
 
 ## Categories
 

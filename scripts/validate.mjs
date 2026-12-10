@@ -14,6 +14,11 @@ const CLASSIC_FILES = ["index.html", "style.css", "script.js"];
 const OPENUI_FILE = "index.openui";
 const METADATA_FILES = new Set(["widget.json", "README.md", "CHANGELOG.md"]);
 
+const argv = process.argv.slice(2);
+const ONLY = argv.includes("--only") ? argv[argv.indexOf("--only") + 1] : null;
+// The review record is written by a maintainer after intake, so submissions are checked without it.
+const NO_REVIEW = argv.includes("--no-review");
+
 const errors = [];
 const fail = (file, message) => errors.push(`${path.relative(ROOT, file)}: ${message}`);
 
@@ -87,6 +92,7 @@ const reports = [];
 const dirs = fs.readdirSync(WIDGETS, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => entry.name)
+  .filter(name => !ONLY || name === ONLY)
   .sort();
 
 for (const dir of dirs) {
@@ -202,7 +208,9 @@ for (const dir of dirs) {
   const highCount = findings.filter(finding => finding.level === "high").length;
   const reviewFile = path.join(ROOT, "reviews", `${manifest.id || dir}.json`);
   let review = null;
-  if (!fs.existsSync(reviewFile)) {
+  if (NO_REVIEW) {
+    // Skipped on request.
+  } else if (!fs.existsSync(reviewFile)) {
     fail(reviewFile, "review is missing; a maintainer must run npm run review for this version");
   } else {
     review = readJson(reviewFile);

@@ -3,3 +3,5 @@ dist/
 reports/
 .DS_Store
 *.log
+intake-out/
+stage/

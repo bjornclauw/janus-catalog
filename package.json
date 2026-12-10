@@ -15,7 +15,7 @@
     "screenshot": "node scripts/screenshot.mjs",
     "review": "node scripts/review.mjs",
     "build": "npm run validate && npm run catalog && node scripts/build-site.mjs",
-    "test": "node --test scripts/scan.test.mjs scripts/categories.test.mjs && npm run validate",
+    "test": "node --test scripts/scan.test.mjs scripts/categories.test.mjs scripts/intake.test.mjs && npm run validate",
     "start": "node scripts/serve.mjs"
   },
   "devDependencies": {

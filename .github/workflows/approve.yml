@@ -1,0 +1,65 @@
+name: Approve widget
+
+# A maintainer comments `/approve` on a submission pull request. The workflow records the review
+# (reviews/<id>.json, with a hash of the code) and regenerates catalog.json on the PR branch.
+# If branch protection requires checks, set a CATALOG_BOT_TOKEN secret (a PAT or app token):
+# pushes made with the default token do not start other workflows.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  approve:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/approve') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.CATALOG_BOT_TOKEN || github.token }}
+      COMMENTER: ${{ github.event.comment.user.login }}
+      COMMENT: ${{ github.event.comment.body }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: Find the pull request branch
+        id: pr
+        run: |
+          info=$(gh api "repos/${{ github.repository }}/pulls/$NUMBER")
+          head_repo=$(echo "$info" | jq -r .head.repo.full_name)
+          ref=$(echo "$info" | jq -r .head.ref)
+          if [ "$head_repo" != "${{ github.repository }}" ] || [[ "$ref" != widget/issue-* ]]; then
+            gh pr comment "$NUMBER" --body "/approve only works on submission pull requests created by the intake workflow (branch widget/issue-N in this repository)."
+            exit 1
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Record the review
+        run: |
+          ids=$(gh pr diff "$NUMBER" --name-only | sed -n 's#^widgets/\([^/]*\)/.*#\1#p' | sort -u)
+          if [ "$(echo "$ids" | wc -l)" != "1" ] || [ -z "$ids" ]; then
+            gh pr comment "$NUMBER" --body "Expected changes in exactly one widget folder."
+            exit 1
+          fi
+          notes=$(printf '%s' "$COMMENT" | tail -n +2 | head -c 500)
+          node scripts/review.mjs --id "$ids" --reviewer "$COMMENTER" --high auto ${notes:+--notes "$notes"}
+          npm run build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews catalog.json
+          git commit -m "Record review of $ids" -m "Reviewed by @$COMMENTER."
+          git push
+      - name: Confirm
+        run: gh pr comment "$NUMBER" --body "Review recorded and \`catalog.json\` regenerated. Merge when the checks are green."

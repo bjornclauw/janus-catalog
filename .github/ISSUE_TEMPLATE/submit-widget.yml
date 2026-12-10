@@ -1,0 +1,72 @@
+name: Submit a widget
+description: Add a new widget, or update one you published. No git or npm needed.
+title: "Widget: "
+labels: ["widget-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paste your widget as a **bundle**. In Janus open **Manage widgets** and press **Copy bundle** on your widget.
+        A check runs a minute after you submit. It writes the widget files, scans the code, makes screenshots and opens a pull request for review. If something is wrong it tells you here, and you fix it by editing this issue.
+  - type: textarea
+    id: bundle
+    attributes:
+      label: Widget bundle
+      description: Paste the bundle JSON. If GitHub says the text is too long (over 65,000 characters), save it as `bundle.txt` and drag that file into this box instead.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      description: A short name, up to 80 characters.
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      description: One or two sentences on what the widget shows or does, up to 300 characters.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: The widget's job in the note. If it fits two, see CONTRIBUTING.md for the order.
+      options: [Plan, Track, Capture, Learn, Navigate, Analyze, Display, Layout, Automate]
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: License
+      options: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, GPL-3.0-only, GPL-3.0-or-later, LGPL-3.0-only, CC0-1.0, CC-BY-4.0, Unlicense, 0BSD]
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Optional. Lowercase topics separated by commas, for example `weather, api`.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example block
+      description: "Optional. How the widget is used in a note: the widget id, then one `key: value` per line. Used for the screenshots. Leave empty for just the id."
+      placeholder: |
+        my-widget
+        city: Gent
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes for the README
+      description: Optional. Setup steps, config explained, anything a user should know.
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Confirmation
+      options:
+        - label: I wrote this widget, or I have the right to share it under the license above. It does not contain secrets or code I cannot explain.
+          required: true

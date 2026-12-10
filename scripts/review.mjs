@@ -11,7 +11,7 @@ const get = flag => {
 };
 const id = get("--id");
 const reviewer = get("--reviewer") ?? "Janus maintainers";
-const high = Number(get("--high") ?? "0");
+const highArg = get("--high") ?? "0";
 const notes = get("--notes") ?? "";
 
 if (!id) {
@@ -22,7 +22,8 @@ if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(id)) {
   console.error("Invalid widget id.");
   process.exit(1);
 }
-if (!Number.isInteger(high) || high < 0) {
+let high = highArg === "auto" ? 0 : Number(highArg);
+if (highArg !== "auto" && (!Number.isInteger(high) || high < 0)) {
   console.error("--high must be a non-negative integer matching the scanner's high count.");
   process.exit(1);
 }
@@ -34,6 +35,11 @@ if (!fs.existsSync(manifestFile)) {
   process.exit(1);
 }
 const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+if (highArg === "auto") {
+  // Acknowledge exactly what the scanner finds now; the maintainer read the audit before approving.
+  const { scanWidget } = await import("./scan.mjs");
+  high = scanWidget(folder, manifest).findings.filter(finding => finding.level === "high").length;
+}
 const review = {
   id,
   version: manifest.version,

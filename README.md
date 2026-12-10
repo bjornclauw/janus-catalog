@@ -6,7 +6,7 @@
 
 - Browse and search widgets on the static catalogue.
 - Install with **Copy for Janus**, then **Janus: install widget** in Obsidian. Or copy a widget folder into `<vault>/<your Janus folder>/widgets/<id>/`.
-- Submit a widget by pull request; a maintainer reviews every version.
+- Submit a widget from a GitHub issue form (paste a bundle, no git or npm) or by pull request; a maintainer reviews every version.
 
 ## Repository layout
 
